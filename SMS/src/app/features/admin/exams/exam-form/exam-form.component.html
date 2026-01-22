@@ -1,0 +1,366 @@
+<div class="content-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-file-text"></i>
+      {{ pageTitle }}
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'exams.form.cancel' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="content-card">
+      <div class="card-body text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ 'exams.loading' | translate }}</span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="examForm" (ngSubmit)="onSubmit(false)">
+      <!-- Basic Information -->
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'exams.form.basicInfo' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <!-- Row 1: Title, Exam Type, and Description -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label required">{{ 'exams.form.examTitle' | translate }}</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="title"
+                [placeholder]="'exams.form.examTitlePlaceholder' | translate"
+                [class.is-invalid]="isFieldInvalid('title')"
+              />
+              @if (isFieldInvalid('title')) {
+                <div class="invalid-feedback">{{ getFieldError('title') }}</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">{{ 'exams.form.examType' | translate }}</label>
+              <select
+                class="form-select"
+                formControlName="examType"
+                [class.is-invalid]="isFieldInvalid('examType')"
+              >
+                <option [ngValue]="null" disabled>{{ 'exams.form.selectExamType' | translate }}</option>
+                <option [ngValue]="1">{{ 'exams.form.examTypeOnline' | translate }}</option>
+                <option [ngValue]="0">{{ 'exams.form.examTypeOffline' | translate }}</option>
+              </select>
+              @if (isFieldInvalid('examType')) {
+                <div class="invalid-feedback">{{ getFieldError('examType') }}</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ 'exams.form.description' | translate }}</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="description"
+                [placeholder]="'exams.form.descriptionPlaceholder' | translate"
+                [class.is-invalid]="isFieldInvalid('description')"
+              />
+              @if (isFieldInvalid('description')) {
+                <div class="invalid-feedback">{{ getFieldError('description') }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- Row 2: Academic Year and Semester -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label required">{{ 'exams.form.academicYear' | translate }}</label>
+              <select 
+                class="form-select" 
+                formControlName="academicYearId"
+                [class.is-invalid]="isFieldInvalid('academicYearId')"
+              >
+                <option [value]="null" disabled selected>{{ 'exams.form.selectAcademicYear' | translate }}</option>
+                @for (year of academicYears(); track year.id) {
+                  <option [value]="year.id">{{ year.name }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('academicYearId')) {
+                <div class="invalid-feedback">{{ getFieldError('academicYearId') }}</div>
+              }
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">{{ 'exams.form.semester' | translate }}</label>
+              <select 
+                class="form-select" 
+                formControlName="semesterId"
+                [class.is-invalid]="isFieldInvalid('semesterId')"
+              >
+                <option [value]="null" disabled selected>{{ 'exams.form.selectSemester' | translate }}</option>
+                @for (semester of semesters(); track semester.id) {
+                  <option [value]="semester.id">{{ semester.name }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('semesterId')) {
+                <div class="invalid-feedback">{{ getFieldError('semesterId') }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- Row 3: Grade and Course -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label required">{{ 'exams.form.selectGrade' | translate }}</label>
+              <select class="form-select" formControlName="gradeFilter">
+                <option [value]="null" disabled selected>{{ 'exams.form.selectGradePlaceholder' | translate }}</option>
+                @for (grade of grades(); track grade.id) {
+                  <option [value]="grade.id">{{ getLocalizedName(grade.name, grade.nameAr, grade.nameEn) }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">{{ 'exams.form.course' | translate }}</label>
+              <select 
+                class="form-select" 
+                formControlName="courseId"
+                [class.is-invalid]="isFieldInvalid('courseId')"
+              >
+                <option value="">{{ 'exams.form.selectCourse' | translate }}</option>
+                @for (course of courses(); track course.id) {
+                  <option [value]="course.id">{{ getLocalizedName(course.bookName, course.bookNameAr, course.bookNameEn) }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('courseId')) {
+                <div class="invalid-feedback">{{ getFieldError('courseId') }}</div>
+              }
+              @if (!selectedGradeId()) {
+                <small class="text-muted">{{ 'exams.form.selectGradeFirst' | translate }}</small>
+              }
+            </div>
+          </div>
+
+          <!-- Row 4: Start Date/Time and End Date/Time -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label required">{{ 'exams.form.startDateTime' | translate }}</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-calendar-event"></i>
+                </span>
+                <input
+                  #startDateInput
+                  type="text"
+                  class="form-control"
+                  [placeholder]="'exams.form.selectDateTime' | translate"
+                  data-input
+                />
+              </div>
+              @if (isFieldInvalid('startDate')) {
+                <div class="invalid-feedback d-block">{{ getFieldError('startDate') }}</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">{{ 'exams.form.endDateTime' | translate }}</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-calendar-event"></i>
+                </span>
+                <input
+                  #endDateInput
+                  type="text"
+                  class="form-control"
+                  [placeholder]="'exams.form.selectDateTime' | translate"
+                  data-input
+                />
+              </div>
+              @if (isFieldInvalid('endDate')) {
+                <div class="invalid-feedback d-block">{{ getFieldError('endDate') }}</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">{{ 'exams.form.duration' | translate }}</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-hourglass-split"></i>
+                </span>
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="durationMinutes"
+                  min="1"
+                  max="480"
+                  [class.is-invalid]="isFieldInvalid('durationMinutes')"
+                  placeholder="60"
+                />
+                <span class="input-group-text">{{ 'exams.form.minutes' | translate }}</span>
+              </div>
+              @if (isFieldInvalid('durationMinutes')) {
+                <div class="invalid-feedback d-block">{{ getFieldError('durationMinutes') }}</div>
+              }
+              <small class="text-muted small">{{ 'exams.form.durationHelp' | translate }}</small>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Lesson Selection -->
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'exams.form.selectLessons' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <app-lesson-selector
+            [courseId]="examForm.get('courseId')?.value"
+            [selectedLessonIds]="selectedLessonIds()"
+            [disabled]="!canEdit() || !examForm.get('courseId')?.value"
+            (selectedLessonIdsChange)="selectedLessonIds.set($event)"
+            (selectedLessonsChange)="selectedLessons.set($event)"
+          ></app-lesson-selector>
+          @if (!examForm.get('courseId')?.value) {
+            <div class="alert alert-info mt-3">
+              <i class="bi bi-info-circle"></i>
+              {{ 'exams.form.selectCourseFirst' | translate }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Sections Assignment -->
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'exams.form.assignToSections' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <!-- Section Actions -->
+          <div class="row g-3 mb-3">
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button 
+                type="button" 
+                class="btn btn-outline-primary btn-sm"
+                (click)="selectAllSections()"
+                [disabled]="!canEdit() || filteredSections().length === 0"
+              >
+                <i class="bi bi-check-all"></i>
+                {{ 'exams.form.selectAll' | translate }}
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-secondary btn-sm"
+                (click)="clearAllSections()"
+                [disabled]="!canEdit() || selectedSectionIds().length === 0"
+              >
+                <i class="bi bi-x-circle"></i>
+                {{ 'exams.form.clearAll' | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Sections -->
+          @if (selectedSections().length > 0) {
+            <div class="mb-3">
+              <label class="form-label">{{ 'exams.form.selectedSections' | translate }} ({{ selectedSections().length }})</label>
+              <div class="selected-sections-container">
+                @for (section of selectedSections(); track section.id) {
+                  <span class="badge bg-primary section-badge">
+                    {{ getLocalizedName(section.gradeName, section.gradeNameAr, section.gradeNameEn) }} - {{ getLocalizedName(section.name, section.nameAr, section.nameEn) }}
+                    @if (canEdit()) {
+                      <i class="bi bi-x-circle ms-1" (click)="removeSection(section.id)" style="cursor: pointer;"></i>
+                    }
+                  </span>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle"></i>
+              {{ 'exams.form.pleaseSelectOneSection' | translate }}
+            </div>
+          }
+
+          <!-- Available Sections -->
+          <div class="sections-grid">
+            @for (section of filteredSections(); track section.id) {
+              <div 
+                class="section-card"
+                [class.selected]="isSectionSelected(section.id)"
+                (click)="canEdit() ? toggleSection(section.id) : null"
+                [style.cursor]="canEdit() ? 'pointer' : 'default'"
+              >
+                <div class="section-card-content">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [checked]="isSectionSelected(section.id)"
+                      [disabled]="!canEdit()"
+                      (click)="$event.stopPropagation()"
+                    />
+                    <label class="form-check-label">
+                      <strong>{{ getLocalizedName(section.name, section.nameAr, section.nameEn) }}</strong>
+                      <br>
+                      <small class="text-muted">{{ getLocalizedName(section.gradeName, section.gradeNameAr, section.gradeNameEn) }}</small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (filteredSections().length === 0) {
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+              @if (!selectedGradeId()) {
+                <p class="mt-2">{{ 'exams.form.pleaseSelectGrade' | translate }}</p>
+              } @else {
+                <p class="mt-2">{{ 'exams.form.noSectionsFound' | translate }}</p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      @if (canEdit()) {
+        <div class="content-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary" (click)="onCancel()" [disabled]="saving()">
+                <i class="bi bi-x-circle"></i>
+                {{ 'exams.form.cancel' | translate }}
+              </button>
+              
+              @if (mode === 'add') {
+                <button type="submit" class="btn btn-secondary" [disabled]="saving()">
+                  @if (saving()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  <i class="bi bi-save"></i>
+                  {{ 'exams.form.saveDraft' | translate }}
+                </button>
+                <button type="button" class="btn btn-primary" (click)="onSubmit(true)" [disabled]="saving()">
+                  @if (saving()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  <i class="bi bi-check-circle"></i>
+                  {{ 'exams.form.saveAndPublish' | translate }}
+                </button>
+              } @else {
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                  @if (saving()) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  <i class="bi bi-save"></i>
+                  {{ 'exams.form.save' | translate }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </form>
+  }
+</div>

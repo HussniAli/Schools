@@ -1,0 +1,248 @@
+<div class="content-container max-width">
+  <!-- Welcome Section -->
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-house-door"></i>
+        {{ 'studentDashboard.welcome' | translate }} {{ studentName }}
+      </h1>
+      <p class="text-muted">{{ formatDate(currentDate) }}</p>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card" style="cursor: pointer;" (click)="navigateToGrades()">
+        <div class="stat-icon bg-primary">
+          <i class="bi bi-star-fill"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'studentDashboard.stats.gpa' | translate }}</h6>
+          <h2 class="stat-value">{{ stats.gpa }}</h2>
+          <small class="stat-change text-muted">
+            {{ 'studentDashboard.stats.outOf' | translate }} 4.0
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon bg-success">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'studentDashboard.stats.attendance' | translate }}</h6>
+          <h2 class="stat-value">{{ stats.attendance }}%</h2>
+          <small class="stat-change text-success">
+            <i class="bi bi-arrow-up"></i> {{ 'studentDashboard.stats.excellent' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card" style="cursor: pointer;" (click)="navigateToAssignments()">
+        <div class="stat-icon bg-warning">
+          <i class="bi bi-file-text"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'studentDashboard.stats.assignments' | translate }}</h6>
+          <h2 class="stat-value">{{ stats.assignments.completed }}</h2>
+          <small class="stat-change text-warning">
+            {{ stats.assignments.pending }} {{ 'studentDashboard.stats.pending' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card" style="cursor: pointer;" (click)="navigateToExams()">
+        <div class="stat-icon bg-danger">
+          <i class="bi bi-journal-text"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'studentDashboard.stats.upcomingExams' | translate }}</h6>
+          <h2 class="stat-value">{{ stats.upcomingExams }}</h2>
+          <small class="stat-change text-muted">
+            {{ 'studentDashboard.stats.thisWeek' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="row g-4">
+    <!-- Recent Assignments -->
+    <div class="col-lg-6">
+      <div class="content-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-list-task"></i>
+            {{ 'studentDashboard.recentAssignments.title' | translate }}
+          </h5>
+          <button class="btn btn-sm btn-outline-primary" (click)="navigateToAssignments()">
+            {{ 'studentDashboard.viewAll' | translate }}
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="assignment-list">
+            @for (assignment of recentAssignments; track assignment.title) {
+              <div class="assignment-item">
+                <div class="assignment-info">
+                  <h6 class="mb-1">{{ assignment.title }}</h6>
+                  <p class="text-muted mb-1">
+                    <i class="bi bi-book"></i> {{ assignment.subject }}
+                  </p>
+                  <small class="text-muted">
+                    <i class="bi bi-calendar"></i> 
+                    {{ 'studentDashboard.dueDate' | translate }}: {{ formatDate(assignment.dueDate) }}
+                    @if (getDaysUntil(assignment.dueDate) >= 0) {
+                      <span class="text-warning ms-2">
+                        ({{ getDaysUntil(assignment.dueDate) }} {{ 'studentDashboard.daysRemaining' | translate }})
+                      </span>
+                    }
+                  </small>
+                </div>
+                <span class="badge" [ngClass]="getStatusBadgeClass(assignment.status)">
+                  {{ 'studentDashboard.status.' + assignment.status | translate }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Exams -->
+    <div class="col-lg-6">
+      <div class="content-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-event"></i>
+            {{ 'studentDashboard.upcomingExams.title' | translate }}
+          </h5>
+          <button class="btn btn-sm btn-outline-primary" (click)="navigateToExams()">
+            {{ 'studentDashboard.viewAll' | translate }}
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="exam-list">
+            @for (exam of upcomingExams; track exam.subject) {
+              <div class="exam-item">
+                <div class="exam-icon">
+                  <i class="bi bi-pencil-square"></i>
+                </div>
+                <div class="exam-info">
+                  <h6 class="mb-1">{{ exam.subject }}</h6>
+                  <p class="text-muted mb-0">
+                    <i class="bi bi-calendar3"></i> {{ formatDate(exam.date) }}
+                    <span class="ms-2">
+                      <i class="bi bi-clock"></i> {{ exam.time }}
+                    </span>
+                  </p>
+                  <small class="text-muted">
+                    <i class="bi bi-hourglass-split"></i> {{ exam.duration }}
+                  </small>
+                </div>
+                <div class="exam-countdown">
+                  <span class="badge bg-info">
+                    {{ getDaysUntil(exam.date) }} {{ 'studentDashboard.days' | translate }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Grades -->
+    <div class="col-12">
+      <div class="content-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-graph-up"></i>
+            {{ 'studentDashboard.recentGrades.title' | translate }}
+          </h5>
+          <button class="btn btn-sm btn-outline-primary" (click)="navigateToGrades()">
+            {{ 'studentDashboard.viewAll' | translate }}
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'studentDashboard.recentGrades.subject' | translate }}</th>
+                <th>{{ 'studentDashboard.recentGrades.assignment' | translate }}</th>
+                <th>{{ 'studentDashboard.recentGrades.grade' | translate }}</th>
+                <th>{{ 'studentDashboard.recentGrades.date' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (grade of recentGrades; track grade.assignment) {
+                <tr>
+                  <td><strong>{{ grade.subject }}</strong></td>
+                  <td>{{ grade.assignment }}</td>
+                  <td>
+                    <span class="fw-bold" [ngClass]="getGradeColor(grade.grade, grade.maxGrade)">
+                      {{ grade.grade }} / {{ grade.maxGrade }}
+                    </span>
+                    <small class="text-muted ms-2">
+                      ({{ (grade.grade / grade.maxGrade * 100) | number:'1.0-0' }}%)
+                    </small>
+                  </td>
+                  <td>{{ formatDate(grade.date) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row g-4 mt-2">
+    <div class="col-12">
+      <div class="content-card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-lightning-charge"></i>
+            {{ 'studentDashboard.quickActions.title' | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+              <button class="btn btn-outline-primary w-100" (click)="navigateToSchedule()">
+                <i class="bi bi-calendar-week"></i>
+                <span class="d-block mt-2">{{ 'studentDashboard.quickActions.viewSchedule' | translate }}</span>
+              </button>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <button class="btn btn-outline-success w-100" (click)="navigateToAssignments()">
+                <i class="bi bi-file-earmark-text"></i>
+                <span class="d-block mt-2">{{ 'studentDashboard.quickActions.submitAssignment' | translate }}</span>
+              </button>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <button class="btn btn-outline-info w-100" (click)="navigateToGrades()">
+                <i class="bi bi-clipboard-data"></i>
+                <span class="d-block mt-2">{{ 'studentDashboard.quickActions.viewGrades' | translate }}</span>
+              </button>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <button class="btn btn-outline-warning w-100">
+                <i class="bi bi-chat-dots"></i>
+                <span class="d-block mt-2">{{ 'studentDashboard.quickActions.contactTeacher' | translate }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

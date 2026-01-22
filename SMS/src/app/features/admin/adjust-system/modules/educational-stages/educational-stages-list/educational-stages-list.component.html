@@ -1,0 +1,246 @@
+<div class="content-container max-width">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-layers-fill"></i>
+      {{ 'adjustSystem.modules.documents' | translate }}
+    </h1>
+    <div class="page-actions">
+      <a routerLink="add" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        {{ 'adjustSystem.addNew' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <form [formGroup]="filterForm" (ngSubmit)="onSearch()">
+        <div class="row g-3">
+          <!-- Search -->
+          <div class="col-md-4">
+            <label class="form-label">{{ 'educationalStages.search' | translate }}</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="searchTerm"
+                (keyup.enter)="onSearch()"
+                [placeholder]="'educationalStages.searchPlaceholder' | translate"
+              />
+              @if (filterForm.get('searchTerm')?.value) {
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="onSearchClear()"
+                  [title]="'common.clear' | translate"
+                >
+                  <i class="bi bi-x"></i>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Academic Year Filter -->
+          <div class="col-md-3">
+            <label class="form-label">{{ 'educationalStages.filterByAcademicYear' | translate }}</label>
+            <select
+              class="form-select"
+              formControlName="academicYearId"
+              (change)="onAcademicYearChange()"
+            >
+              <option [value]="null">{{ 'educationalStages.filterOptions.all' | translate }}</option>
+              @for (year of academicYears(); track year.id) {
+                <option [value]="year.id">{{ year.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'educationalStages.sortBy' | translate }}</label>
+            <select
+              class="form-select"
+              formControlName="sortBy"
+              (change)="onSortByChange()"
+            >
+              @for (option of sortByOptions; track option.value) {
+                <option [value]="option.value">{{ option.labelKey | translate }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Sort Direction -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'educationalStages.sortDirection' | translate }}</label>
+            <select
+              class="form-select"
+              formControlName="sortDir"
+              (change)="onSortDirChange()"
+            >
+              @for (option of sortDirOptions; track option.value) {
+                <option [value]="option.value">{{ option.labelKey | translate }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Page Size -->
+          <div class="col-md-1">
+            <label class="form-label">{{ 'educationalStages.pageSize' | translate }}</label>
+            <select
+              class="form-select"
+              [value]="pageSize()"
+              (change)="onPageSizeChange(+$any($event.target).value)"
+            >
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'educationalStages.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Educational Stages Table -->
+  @if (!loading() && items().length > 0) {
+    <div class="content-card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'educationalStages.nameAr' | translate }}</th>
+              <th>{{ 'educationalStages.nameEn' | translate }}</th>
+              <th>{{ 'educationalStages.academicYear' | translate }}</th>
+              <th>{{ 'educationalStages.stageOrder' | translate }}</th>
+              <th>{{ 'educationalStages.dayTime' | translate }}</th>
+              <th>{{ 'educationalStages.periods' | translate }}</th>
+              <th>{{ 'educationalStages.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td>{{ item.nameAr }}</td>
+                <td>{{ item.nameEn || '-' }}</td>
+                <td>{{ item.academicYearName }}</td>
+                <td>{{ item.stageOrder }}</td>
+                <td>
+                  {{ formatTime(item.dayStart) }} - {{ formatTime(item.dayEnd) }}
+                </td>
+                <td>{{ item.periodCount }} ({{ item.periodDurationMinutes }} {{ 'educationalStages.minutes' | translate }})</td>
+                <td>
+                  <div class="btn-group" role="group">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="onEdit(item.id)"
+                      [title]="'common.edit' | translate"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="onDelete(item.id)"
+                      [title]="'common.delete' | translate"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="onExportPdf(item.id)"
+                      [title]="'common.exportPdf' | translate"
+                    >
+                      <i class="bi bi-file-pdf"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-success"
+                      (click)="onExportExcel(item.id)"
+                      [title]="'common.exportExcel' | translate"
+                    >
+                      <i class="bi bi-file-excel"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (getTotalPages() > 1) {
+        <div class="card-footer">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              {{ 'educationalStages.showing' | translate }} {{ ((pageNumber() - 1) * pageSize() + 1) }}
+              {{ 'educationalStages.to' | translate }} {{ Math.min(pageNumber() * pageSize(), totalCount()) }}
+              {{ 'educationalStages.of' | translate }} {{ totalCount() }}
+            </div>
+            <nav>
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="pageNumber() === 1">
+                  <a class="page-link" (click)="onPageChange(1)" [attr.aria-label]="'academicYears.pagination.first' | translate">
+                    {{ 'academicYears.pagination.first' | translate }}
+                  </a>
+                </li>
+                <li class="page-item" [class.disabled]="pageNumber() === 1">
+                  <a class="page-link" (click)="onPageChange(pageNumber() - 1)" [attr.aria-label]="'academicYears.pagination.previous' | translate">
+                    {{ 'academicYears.pagination.previous' | translate }}
+                  </a>
+                </li>
+                @for (page of [].constructor(getTotalPages()); track $index) {
+                  <li class="page-item" [class.active]="pageNumber() === $index + 1">
+                    <a class="page-link" (click)="onPageChange($index + 1)">{{ $index + 1 }}</a>
+                  </li>
+                }
+                <li class="page-item" [class.disabled]="pageNumber() === getTotalPages()">
+                  <a class="page-link" (click)="onPageChange(pageNumber() + 1)" [attr.aria-label]="'academicYears.pagination.next' | translate">
+                    {{ 'academicYears.pagination.next' | translate }}
+                  </a>
+                </li>
+                <li class="page-item" [class.disabled]="pageNumber() === getTotalPages()">
+                  <a class="page-link" (click)="onPageChange(getTotalPages())" [attr.aria-label]="'academicYears.pagination.last' | translate">
+                    {{ 'academicYears.pagination.last' | translate }}
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- No Results -->
+  @if (!loading() && items().length === 0) {
+    <div class="content-card">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">{{ 'educationalStages.noResults' | translate }}</h5>
+        <p class="text-muted">{{ 'educationalStages.noResultsDescription' | translate }}</p>
+        <a routerLink="add" class="btn btn-primary mt-3">
+          <i class="bi bi-plus-circle"></i>
+          {{ 'educationalStages.addFirst' | translate }}
+        </a>
+      </div>
+    </div>
+  }
+</div>

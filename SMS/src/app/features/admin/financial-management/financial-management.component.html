@@ -1,0 +1,276 @@
+<div class="content-container max-width">
+  <!-- Page Header with Year Selection -->
+  <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1 class="page-title mb-0">
+          <i class="bi bi-wallet2"></i>
+          {{ 'financialManagement.title' | translate }}
+        </h1>
+        <p class="text-muted mb-0">{{ 'financialManagement.subtitle' | translate }}</p>
+      </div>
+      
+      <!-- Year Selection -->
+      <div class="year-selector">
+        <label for="academicYear" class="form-label mb-1">
+          <i class="bi bi-calendar-range"></i> {{ 'financialManagement.selectYear' | translate }}
+        </label>
+        <select 
+          id="academicYear" 
+          class="form-select form-select-lg"
+          [(ngModel)]="selectedYearId"
+          (change)="onYearChange()"
+          [disabled]="isLoading">
+          <option [value]="null">{{ 'financialManagement.selectYearPlaceholder' | translate }}</option>
+          <option *ngFor="let year of academicYears" [value]="year.id">
+            {{ year.name }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+    </div>
+    <p class="mt-3 text-muted">{{ 'common.loadingData' | translate }}</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="dashboardData && !isLoading">
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+      <!-- Total Revenue -->
+      <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-primary">
+          <div class="stat-icon bg-primary">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+          <div class="stat-content">
+            <h6 class="stat-label">{{ 'financialManagement.stats.totalRevenue' | translate }}</h6>
+            <h2 class="stat-value">{{ formatCurrency(dashboardData.statistics.totalRevenue) }}</h2>
+            <small class="stat-meta">
+              <i class="bi bi-receipt"></i> {{ dashboardData.statistics.numberOfPayments }} {{ 'financialManagement.stats.payments' | translate }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completed Payments -->
+      <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-success">
+          <div class="stat-icon bg-success">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div class="stat-content">
+            <h6 class="stat-label">{{ 'financialManagement.stats.completedPayments' | translate }}</h6>
+            <h2 class="stat-value">{{ formatCurrency(dashboardData.statistics.totalCompletedPayments) }}</h2>
+            <small class="stat-meta text-success">
+              <i class="bi bi-graph-up-arrow"></i> {{ dashboardData.statistics.collectionRate }}% {{ 'financialManagement.stats.collected' | translate }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Payments -->
+      <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-warning">
+          <div class="stat-icon bg-warning">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div class="stat-content">
+            <h6 class="stat-label">{{ 'financialManagement.stats.pendingPayments' | translate }}</h6>
+            <h2 class="stat-value">{{ formatCurrency(dashboardData.statistics.totalPendingPayments) }}</h2>
+            <small class="stat-meta">
+              <i class="bi bi-hourglass-split"></i> {{ dashboardData.statistics.numberOfPendingInstallments }} {{ 'financialManagement.stats.installments' | translate }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outstanding Balance -->
+      <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-danger">
+          <div class="stat-icon bg-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <div class="stat-content">
+            <h6 class="stat-label">{{ 'financialManagement.stats.outstandingBalance' | translate }}</h6>
+            <h2 class="stat-value">{{ formatCurrency(dashboardData.statistics.outstandingBalance) }}</h2>
+            <small class="stat-meta">
+              <i class="bi bi-calculator"></i> {{ 'financialManagement.stats.avgPayment' | translate }}: {{ formatCurrency(dashboardData.statistics.averagePaymentAmount) }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+      <!-- Monthly Revenue Chart -->
+      <div class="col-lg-8">
+        <div class="content-card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="bi bi-bar-chart-line"></i> 
+              {{ 'financialManagement.charts.monthlyRevenue' | translate }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 300px;">
+              <canvas #monthlyRevenueChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method Breakdown -->
+      <div class="col-lg-4">
+        <div class="content-card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="bi bi-credit-card"></i> 
+              {{ 'financialManagement.charts.paymentMethods' | translate }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 300px;">
+              <canvas #paymentMethodChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fee Type Revenue & Recent Payments -->
+    <div class="row g-4 mb-4">
+      <!-- Fee Type Revenue Chart -->
+      <div class="col-lg-4">
+        <div class="content-card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="bi bi-pie-chart"></i> 
+              {{ 'financialManagement.charts.feeTypeRevenue' | translate }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 300px;">
+              <canvas #feeTypeChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Payments Table -->
+      <div class="col-lg-8">
+        <div class="content-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              <i class="bi bi-clock-history"></i> 
+              {{ 'financialManagement.recentPayments.title' | translate }}
+            </h5>
+            <a routerLink="/admin/financial-management/payment" class="btn btn-sm btn-outline-primary">
+              {{ 'financialManagement.recentPayments.viewAll' | translate }}
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>{{ 'financialManagement.recentPayments.studentNumber' | translate }}</th>
+                  <th>{{ 'financialManagement.recentPayments.studentName' | translate }}</th>
+                  <th>{{ 'financialManagement.recentPayments.amount' | translate }}</th>
+                  <th>{{ 'financialManagement.recentPayments.paymentDate' | translate }}</th>
+                  <th>{{ 'financialManagement.recentPayments.method' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let payment of dashboardData.recentPayments">
+                  <td><strong>{{ payment.studentNumber }}</strong></td>
+                  <td>{{ payment.studentName }}</td>
+                  <td><span class="badge bg-success">{{ formatCurrency(payment.amount) }}</span></td>
+                  <td>{{ formatDate(payment.paymentDate) }}</td>
+                  <td>
+                    <span class="badge bg-secondary">
+                      <i class="bi" 
+                         [ngClass]="{
+                           'bi-cash': payment.paymentMethod === 'Cash',
+                           'bi-bank': payment.paymentMethod === 'Bank Transfer',
+                           'bi-credit-card': payment.paymentMethod === 'Credit Card'
+                         }"></i>
+                      {{ payment.paymentMethod || 'N/A' }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="dashboardData.recentPayments.length === 0">
+                  <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox"></i>
+                    {{ 'financialManagement.recentPayments.noData' | translate }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="content-card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="bi bi-lightning-charge"></i> 
+              {{ 'financialManagement.quickActions.title' | translate }}
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <a routerLink="/admin/financial-management/payment" class="quick-action-btn">
+                  <i class="bi bi-plus-circle"></i>
+                  <span>{{ 'financialManagement.quickActions.recordPayment' | translate }}</span>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a routerLink="/admin/financial-management/student-fees-plan" class="quick-action-btn">
+                  <i class="bi bi-card-checklist"></i>
+                  <span>{{ 'financialManagement.quickActions.manageFeePlans' | translate }}</span>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <button class="quick-action-btn" (click)="loadDashboardData()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>{{ 'financialManagement.quickActions.refreshData' | translate }}</span>
+                </button>
+              </div>
+              <div class="col-md-3">
+                <button class="quick-action-btn">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                  <span>{{ 'financialManagement.quickActions.exportReport' | translate }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Data State -->
+  <div *ngIf="!dashboardData && !isLoading && !errorMessage && selectedYearId" class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+    <h3 class="mt-3">{{ 'financialManagement.noData' | translate }}</h3>
+    <p class="text-muted">{{ 'financialManagement.noDataMessage' | translate }}</p>
+  </div>
+</div>

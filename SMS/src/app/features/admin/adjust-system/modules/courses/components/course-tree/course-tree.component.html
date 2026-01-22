@@ -1,0 +1,74 @@
+<div class="course-tree">
+  <!-- Search Box -->
+  <div class="search-box mb-3">
+    <div class="input-group">
+      <span class="input-group-text">
+        <i class="bi bi-search"></i>
+      </span>
+      <input
+        type="text"
+        class="form-control"
+        [placeholder]="'courses.tree.searchPlaceholder' | translate"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="searchTerm.set($event)">
+    </div>
+  </div>
+
+  <!-- Tree -->
+  <div class="tree-list">
+    @for (unit of getFilteredUnits(); track unit.id) {
+      <div class="tree-item unit-item" [class.selected]="isUnitSelected(unit.id)">
+        <!-- Unit Header -->
+        <div
+          class="tree-node unit-node"
+          (click)="onUnitClick(unit, $event)"
+          [class.expanded]="isUnitExpanded(unit.id)">
+          <button
+            type="button"
+            class="btn-expand"
+            (click)="toggleUnit(unit.id); $event.stopPropagation()">
+            <i class="bi" [class.bi-chevron-down]="isUnitExpanded(unit.id)" [class.bi-chevron-right]="!isUnitExpanded(unit.id)"></i>
+          </button>
+          <span class="node-label">{{ unit.nameAr }}</span>
+          @if (unit.nameEn) {
+            <span class="text-muted ms-2">({{ unit.nameEn }})</span>
+          }
+          @if (unit.lessons && unit.lessons.length > 0) {
+            <span class="badge bg-info">{{ unit.lessons.length }}</span>
+          }
+        </div>
+
+        <!-- Lessons (nested) -->
+        @if (isUnitExpanded(unit.id)) {
+          <div class="tree-children">
+            @for (lesson of unit.lessons; track lesson.id) {
+              <div
+                class="tree-item lesson-item"
+                [class.selected]="isLessonSelected(lesson.id)"
+                (click)="onLessonClick(lesson, unit, $event)">
+                <div class="tree-node lesson-node">
+                  <i class="bi bi-circle-fill node-icon"></i>
+                  <span class="node-label">{{ lesson.nameAr }}</span>
+                  @if (lesson.nameEn) {
+                    <span class="text-muted ms-2">({{ lesson.nameEn }})</span>
+                  }
+                  @if (!lesson.isActive) {
+                    <span class="badge bg-secondary ms-2">{{ 'common.inactive' | translate }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (getFilteredUnits().length === 0) {
+      <div class="empty-tree">
+        <i class="bi bi-inbox text-muted"></i>
+        <p class="text-muted mt-2">{{ 'courses.tree.empty' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>

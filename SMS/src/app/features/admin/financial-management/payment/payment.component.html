@@ -1,0 +1,270 @@
+<div class="content-container full-width">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-credit-card"></i>
+      {{ 'payment.title' | translate }}
+    </h1>
+  </div>
+
+  <!-- Search Form -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <form [formGroup]="searchForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label">{{ 'payment.selectStudent' | translate }}</label>
+            <ng-select
+              [items]="students()"
+              bindLabel="fullName"
+              bindValue="id"
+              formControlName="studentId"
+              [placeholder]="'payment.studentPlaceholder' | translate"
+              [class.is-invalid]="searchForm.get('studentId')?.invalid && searchForm.get('studentId')?.touched"
+            >
+            </ng-select>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">{{ 'payment.selectAcademicYear' | translate }}</label>
+            <ng-select
+              [items]="academicYears()"
+              bindLabel="name"
+              bindValue="id"
+              formControlName="academicYearId"
+              [placeholder]="'payment.academicYearPlaceholder' | translate"
+              [class.is-invalid]="searchForm.get('academicYearId')?.invalid && searchForm.get('academicYearId')?.touched"
+            >
+            </ng-select>
+          </div>
+          <div class="col-md-2">
+            <button
+              type="button"
+              class="btn btn-primary w-100"
+              (click)="onSearch()"
+              [disabled]="loading() || searchForm.invalid"
+            >
+              <i class="bi bi-search"></i> {{ 'common.search' | translate }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else if (feePlan()) {
+    <!-- Fee Plan Summary -->
+    <div class="content-card mb-4">
+      <div class="card-body">
+        <h5 class="mb-3">{{ 'payment.feePlanSummary' | translate }}</h5>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="small text-muted">{{ 'payment.student' | translate }}</div>
+            <div class="fw-bold">{{ feePlan()?.studentName }}</div>
+            <div class="small text-muted">{{ feePlan()?.studentNumber }}</div>
+          </div>
+          <div class="col-md-3">
+            <div class="small text-muted">{{ 'payment.academicYear' | translate }}</div>
+            <div class="fw-bold">{{ feePlan()?.academicYearName }}</div>
+          </div>
+          <div class="col-md-2">
+            <div class="small text-muted">{{ 'payment.totalAmount' | translate }}</div>
+            <div class="fw-bold text-primary">{{ formatCurrency(feePlan()?.totalAmount || 0) }}</div>
+          </div>
+          <div class="col-md-2">
+            <div class="small text-muted">{{ 'payment.discountAmount' | translate }}</div>
+            <div class="fw-bold text-warning">{{ formatCurrency(feePlan()?.discountAmount || 0) }}</div>
+          </div>
+          <div class="col-md-2">
+            <div class="small text-muted">{{ 'payment.netAmount' | translate }}</div>
+            <div class="fw-bold text-success">{{ formatCurrency(feePlan()?.netAmount || 0) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Installments Table -->
+    <div class="content-card">
+      <div class="card-body">
+        <h5 class="mb-3">{{ 'payment.installments' | translate }}</h5>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>{{ 'payment.installmentNumber' | translate }}</th>
+                <th>{{ 'payment.dueDate' | translate }}</th>
+                <th>{{ 'payment.amount' | translate }}</th>
+                <th>{{ 'payment.paidAmount' | translate }}</th>
+                <th>{{ 'payment.remainingAmount' | translate }}</th>
+                <th>{{ 'payment.status' | translate }}</th>
+                <th>{{ 'common.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (installment of installmentsWithPayments(); track installment.id) {
+                <tr>
+                  <td>{{ installment.number }}</td>
+                  <td>{{ formatDate(installment.dueDate) }}</td>
+                  <td>{{ formatCurrency(installment.amount) }}</td>
+                  <td class="text-success">{{ formatCurrency(installment.paidAmount) }}</td>
+                  <td [class.text-danger]="installment.remainingAmount > 0">
+                    {{ formatCurrency(installment.remainingAmount) }}
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusClass(installment.status)">
+                      {{ installment.statusName }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (installment.remainingAmount > 0) {
+                      <button
+                        class="btn btn-sm btn-primary"
+                        (click)="openPaymentModal(installment)"
+                        [disabled]="saving()"
+                      >
+                        <i class="bi bi-cash-coin"></i> {{ 'payment.pay' | translate }}
+                      </button>
+                    }
+                    @if (installment.payments.length > 0) {
+                      <div class="btn-group ms-1" role="group">
+                        <button
+                          class="btn btn-sm btn-outline-info"
+                          (click)="showPayments(installment)"
+                          title="{{ 'payment.viewPayments' | translate }}"
+                        >
+                          <i class="bi bi-list-ul"></i> ({{ installment.payments.length }})
+                        </button>
+                        @for (payment of installment.payments; track payment.id) {
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="downloadPaymentPdf(payment.id)"
+                            [title]="getPaymentTooltip(payment)"
+                          >
+                            <i class="bi bi-file-pdf"></i>
+                          </button>
+                        }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Payment Modal -->
+  @if (showPaymentModal() && selectedInstallment()) {
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">{{ 'payment.createPayment' | translate }}</h5>
+            <button type="button" class="btn-close" (click)="closePaymentModal()"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <div class="small text-muted">{{ 'payment.installmentNumber' | translate }}</div>
+              <div class="fw-bold">{{ selectedInstallment()?.number }}</div>
+            </div>
+            <div class="mb-3">
+              <div class="small text-muted">{{ 'payment.dueDate' | translate }}</div>
+              <div>{{ formatDate(selectedInstallment()?.dueDate || '') }}</div>
+            </div>
+            <div class="mb-3">
+              <div class="small text-muted">{{ 'payment.installmentAmount' | translate }}</div>
+              <div class="fw-bold">{{ formatCurrency(selectedInstallment()?.amount || 0) }}</div>
+            </div>
+            <div class="mb-3">
+              <div class="small text-muted">{{ 'payment.remainingAmount' | translate }}</div>
+              <div class="fw-bold text-danger">
+                {{ formatCurrency(selectedInstallmentRemainingAmount()) }}
+              </div>
+            </div>
+
+            <form [formGroup]="paymentForm">
+              <div class="mb-3">
+                <label class="form-label">{{ 'payment.amount' | translate }} *</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="amount"
+                  step="0.01"
+                  min="0.01"
+                  [class.is-invalid]="paymentForm.get('amount')?.invalid && paymentForm.get('amount')?.touched"
+                />
+                @if (paymentForm.get('amount')?.invalid && paymentForm.get('amount')?.touched) {
+                  <div class="invalid-feedback">
+                    {{ 'payment.errors.invalidAmount' | translate }}
+                  </div>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">{{ 'payment.paymentDate' | translate }} *</label>
+                <div class="input-group">
+                  <input
+                    class="form-control"
+                    placeholder="yyyy-mm-dd"
+                    formControlName="paymentDate"
+                    ngbDatepicker
+                    #dp="ngbDatepicker"
+                    [class.is-invalid]="paymentForm.get('paymentDate')?.invalid && paymentForm.get('paymentDate')?.touched"
+                  />
+                  <button class="btn btn-outline-secondary" (click)="dp.toggle()" type="button">
+                    <i class="bi bi-calendar"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">{{ 'payment.paymentMethod' | translate }}</label>
+                <select class="form-select" formControlName="paymentMethod">
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Check">Check</option>
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">{{ 'payment.referenceNumber' | translate }}</label>
+                <input type="text" class="form-control" formControlName="referenceNumber" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">{{ 'payment.notes' | translate }}</label>
+                <textarea class="form-control" rows="3" formControlName="notes"></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closePaymentModal()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="onSubmitPayment()"
+              [disabled]="paymentForm.invalid || saving()"
+            >
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              {{ 'payment.create' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

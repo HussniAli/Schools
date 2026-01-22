@@ -1,0 +1,36 @@
+<div class="content-container full-width">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-diagram-3"></i>
+      {{ 'courses.tree.title' | translate }}
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="router.navigate(['/admin/adjustsystem/courses'])">
+        <i class="bi bi-arrow-left"></i>
+        {{ 'common.back' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'courses.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Courses Tree -->
+  @if (!loading()) {
+    <div class="content-card">
+      <app-courses-tree
+        [courses]="courses()"
+        (courseSelected)="onCourseSelected($event)"
+        (stageSelected)="onStageSelected($event)"
+        (gradeSelected)="onGradeSelected($event)">
+      </app-courses-tree>
+    </div>
+  }
+</div>

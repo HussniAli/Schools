@@ -1,0 +1,221 @@
+<div class="content-container full-width">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-book"></i>
+      {{ 'subjects.title' | translate }}
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-danger" (click)="onExportPdf()">
+        <i class="bi bi-file-pdf"></i>
+        PDF
+      </button>
+      <button type="button" class="btn btn-outline-success" (click)="onExportExcel()">
+        <i class="bi bi-file-excel"></i>
+        Excel
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="onPrint()">
+        <i class="bi bi-printer"></i>
+        {{ 'common.print' | translate }}
+      </button>
+      <a routerLink="add" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        {{ 'subjects.add' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ 'subjects.search' | translate }}</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+              (keyup.enter)="onSearch()"
+              [placeholder]="'subjects.searchPlaceholder' | translate"
+            />
+            @if (searchTerm()) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="onSearchClear()"
+                [title]="'common.clear' | translate"
+              >
+                <i class="bi bi-x"></i>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'subjects.pageSize' | translate }}</label>
+          <select
+            class="form-select"
+            [value]="pageSize()"
+            (change)="onPageSizeChange(+$any($event.target).value)"
+          >
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'subjects.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Subjects Table -->
+  @if (!loading() && items().length > 0) {
+    <div class="content-card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th (click)="onSort('code')" style="cursor: pointer;">
+                {{ 'subjects.code' | translate }}
+                <i [ngClass]="'bi ' + getSortIcon('code')"></i>
+              </th>
+              <th (click)="onSort('nameAr')" style="cursor: pointer;">
+                {{ 'subjects.name' | translate }}
+                <i [ngClass]="'bi ' + getSortIcon('nameAr')"></i>
+              </th>
+              <th>{{ 'subjects.shortName' | translate }}</th>
+              <th (click)="onSort('subjectType')" style="cursor: pointer;">
+                {{ 'subjects.subjectTypeLabel' | translate }}
+                <i [ngClass]="'bi ' + getSortIcon('subjectType')"></i>
+              </th>
+              <th>{{ 'subjects.subSubjectsCount' | translate }}</th>
+              <th>{{ 'subjects.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (subject of items(); track subject.id) {
+              <tr>
+                <td>{{ subject.code }}</td>
+                <td>{{ subject.name || subject.nameAr }}</td>
+                <td>{{ subject.shortName }}</td>
+                <td>
+                  <span class="badge" [ngClass]="subject.subjectType === SubjectType.Scientific ? 'bg-primary' : 'bg-info'">
+                    {{ subject.subjectTypeName }}
+                  </span>
+                </td>
+                <td>{{ subject.subSubjectsCount }}</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a
+                      [routerLink]="['edit', subject.id]"
+                      class="btn btn-outline-primary"
+                      [title]="'subjects.edit' | translate"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger"
+                      (click)="onDelete(subject)"
+                      [title]="'subjects.delete' | translate"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <div class="card-footer">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              {{ 'subjects.showing' | translate }}
+              {{ ((page() - 1) * pageSize() + 1) }}
+              {{ 'subjects.to' | translate }}
+              {{ Math.min(page() * pageSize(), totalCount()) }}
+              {{ 'subjects.of' | translate }}
+              {{ totalCount() }}
+            </div>
+            <nav>
+              <ul class="pagination mb-0">
+                <!-- First Page -->
+                <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                  <a class="page-link" (click)="goToFirstPage()" style="cursor: pointer;">
+                    <i class="bi bi-chevron-double-left"></i>
+                  </a>
+                </li>
+                <!-- Previous Page -->
+                <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                  <a class="page-link" (click)="goToPreviousPage()" style="cursor: pointer;">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                <!-- Page Numbers -->
+                @for (pageNum of [].constructor(totalPages()); track $index) {
+                  <li class="page-item" [class.active]="page() === $index + 1">
+                    <a class="page-link" (click)="goToPage($index + 1)" style="cursor: pointer;">
+                      {{ $index + 1 }}
+                    </a>
+                  </li>
+                }
+                <!-- Next Page -->
+                <li class="page-item" [class.disabled]="!hasNextPage()">
+                  <a class="page-link" (click)="goToNextPage()" style="cursor: pointer;">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+                <!-- Last Page -->
+                <li class="page-item" [class.disabled]="!hasNextPage()">
+                  <a class="page-link" (click)="goToLastPage()" style="cursor: pointer;">
+                    <i class="bi bi-chevron-double-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && items().length === 0) {
+    <div class="content-card">
+      <div class="text-center py-5">
+        <i class="bi bi-book text-muted" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">{{ 'subjects.noResults' | translate }}</h5>
+        <p class="text-muted">{{ 'subjects.noResultsDescription' | translate }}</p>
+        <a routerLink="add" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i>
+          {{ 'subjects.addFirst' | translate }}
+        </a>
+      </div>
+    </div>
+  }
+</div>

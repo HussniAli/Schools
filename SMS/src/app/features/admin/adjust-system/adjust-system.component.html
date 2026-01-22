@@ -1,0 +1,53 @@
+@if (isAdmin) {
+  <div class="adjust-system-container">
+    <!-- Yellow Header Strip with Breadcrumb -->
+
+    <!-- Main Content Area -->
+    <div class="content-container full-width">
+      <!-- Page Title -->
+      <div class="page-header simple mb-4">
+        <h1 class="page-title">
+          <i class="bi bi-gear-fill"></i>
+          {{ 'adjustSystem.pageTitle' | translate }}
+        </h1>
+      </div>
+
+      <!-- Modules Grid -->
+      <div class="modules-grid">
+        @for (module of modules; track module.id) {
+          <div class="module-card">
+            <div class="module-content">
+              <div class="module-info">
+                <h3 class="module-title">{{ module.titleKey | translate }}</h3>
+                <div class="module-count">{{ module.count }}</div>
+              </div>
+              <div class="module-icon-wrapper">
+                <div class="module-icon">
+                  <i [ngClass]="module.icon"></i>
+                </div>
+              </div>
+            </div>
+            <div class="module-footer">
+              <a [routerLink]="module.route" class="add-new-link">
+                <i class="bi bi-plus-circle"></i>
+                {{ 'adjustSystem.addNew' | translate }}
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="access-denied-container">
+    <div class="access-denied-content">
+      <i class="bi bi-shield-exclamation text-danger" style="font-size: 4rem;"></i>
+      <h2 class="mt-4">غير مصرح بالوصول</h2>
+      <p class="text-muted">هذه الصفحة متاحة فقط للمديرين</p>
+      <a routerLink="/dashboard" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-left me-2"></i>
+        العودة إلى لوحة التحكم
+      </a>
+    </div>
+  </div>
+}

@@ -1,0 +1,375 @@
+<div class="content-container full-width">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-calendar-check"></i>
+      {{ 'studentFeesPlan.title' | translate }}
+    </h1>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="feesPlanForm">
+      <!-- Student & Academic Year Selector -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 selector-row align-items-end align-items-md-center">
+            <!-- Student Selector -->
+            <div class="col-md-6 selector-col selector-col--student">
+              <label class="form-label">{{ 'studentFeesPlan.selectStudent' | translate }}</label>
+              <ng-select
+                class="student-ng-select"
+                [items]="students()"
+                bindLabel="fullName"
+                bindValue="id"
+                [compareWith]="compareStudent"
+                formControlName="studentId"
+                [clearable]="true"
+                [searchable]="true"
+                [virtualScroll]="true"
+                [loading]="loading()"
+                [appendTo]="'body'"
+                [placeholder]="'studentFeesPlan.studentPlaceholder' | translate"
+                (change)="onStudentChange($event)"
+              >
+                <ng-template ng-option-tmp let-item="item">
+                  <div class="d-flex flex-column">
+                    <span class="fw-semibold">{{ item.fullName }}</span>
+                    <small class="text-muted">{{ item.studentNumber }}</small>
+                  </div>
+                </ng-template>
+              </ng-select>
+              @if (selectedStudent()) {
+                <div class="mt-2">
+                  <span class="badge bg-success">
+                    <i class="bi bi-check-circle me-1"></i>
+                    {{ selectedStudent()?.fullName }} - {{ 'studentFeesPlan.active' | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+
+            <!-- Academic Year -->
+            <div class="col-md-6 selector-col selector-col--year">
+              <label class="form-label">{{ 'studentFeesPlan.selectAcademicYear' | translate }}</label>
+              <select
+                class="form-select"
+                formControlName="academicYearId"
+                [class.is-invalid]="feesPlanForm.get('academicYearId')?.invalid && feesPlanForm.get('academicYearId')?.touched"
+              >
+                <option [value]="null">{{ 'studentFeesPlan.selectAcademicYearPlaceholder' | translate }}</option>
+                @for (year of academicYears(); track year.id) {
+                  <option [value]="year.id">{{ year.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fee Items Section -->
+      <div class="content-card mb-4" [class.disabled-section]="isFormSectionDisabled()">
+        <div class="card-body">
+          <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="mb-1">{{ 'studentFeesPlan.feeItems.title' | translate }}</h5>
+              <p class="text-muted small mb-0">{{ 'studentFeesPlan.feeItems.subtitle' | translate }}</p>
+            </div>
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="loadFeeItems()"
+                [disabled]="isFormSectionDisabled()"
+              >
+                <i class="bi bi-arrow-clockwise"></i>
+                {{ 'common.refresh' | translate }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                (click)="addFeeRow()"
+                [disabled]="isFormSectionDisabled()"
+              >
+                <i class="bi bi-plus-circle"></i>
+                {{ 'studentFeesPlan.addFeeItem' | translate }}
+              </button>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <!-- Fee Items Table -->
+            @if (feeRowsFormArray.controls.length > 0) {
+              <div class="table-responsive fee-table">
+                <table class="table table-hover table-sm mb-3 table-compact">
+                  <thead>
+                    <tr>
+                      <th>{{ 'studentFeesPlan.feeItems.feeItem' | translate }}</th>
+                      <th>{{ 'studentFeesPlan.feeItems.amount' | translate }}</th>
+                      <th width="100">{{ 'common.actions' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="feeRows">
+                    @for (row of feeRowsFormArray.controls; track $index) {
+                      <tr [formGroupName]="$index">
+                        <td>
+                          <select
+                            class="form-select form-select-sm"
+                            formControlName="feeItemId"
+                            [class.is-invalid]="row.get('feeItemId')?.invalid && row.get('feeItemId')?.touched"
+                          >
+                            <option [value]="null">{{ 'studentFeesPlan.selectFeeItem' | translate }}</option>
+                            @for (fee of feeItems(); track fee.id) {
+                              <option
+                                [value]="fee.id"
+                                [disabled]="isFeeItemDisabled(fee.id) && row.get('feeItemId')?.value !== fee.id"
+                              >
+                                {{ getFeeDisplayName(fee) }}
+                              </option>
+                            }
+                          </select>
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            class="form-control form-control-sm amount-input"
+                            formControlName="amount"
+                            min="0"
+                            step="0.01"
+                            [class.is-invalid]="row.get('amount')?.invalid && row.get('amount')?.touched"
+                          />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="removeFeeRow($index)"
+                          >
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="empty-state fee-empty text-center py-4">
+                <div class="empty-icon mb-2">
+                  <i class="bi bi-clipboard-plus"></i>
+                </div>
+                <div class="fw-semibold mb-1">{{ 'studentFeesPlan.feeItems.noItems' | translate }}</div>
+                <p class="text-muted small mb-3">{{ 'studentFeesPlan.feeItems.subtitle' | translate }}</p>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="addFeeRow()"
+                  [disabled]="isFormSectionDisabled()"
+                >
+                  <i class="bi bi-plus-circle me-1"></i>
+                  {{ 'studentFeesPlan.addFeeItem' | translate }}
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Totals Row -->
+          <div class="row g-2 g-md-3 mt-3 totals-row">
+            <div class="col-md-4">
+              <div class="card total-card total-card--primary border-0">
+                <div class="card-body total-body d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="label text-muted small mb-1">{{ 'studentFeesPlan.totals.totalAmount' | translate }}</div>
+                    <div class="value h5 mb-0 text-primary">{{ formatCurrency(totalAmount()) }}</div>
+                  </div>
+                  <div class="pill-icon text-primary">
+                    <i class="bi bi-calculator"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card total-card total-card--warning border-0">
+                <div class="card-body total-body">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="label text-muted small mb-0">{{ 'studentFeesPlan.totals.discountAmount' | translate }}</div>
+                    <div class="pill-icon text-warning">
+                      <i class="bi bi-percent"></i>
+                    </div>
+                  </div>
+                  <input
+                    type="number"
+                    class="form-control form-control-sm"
+                    formControlName="discountAmount"
+                    min="0"
+                    step="0.01"
+                    [class.is-invalid]="getDiscountErrorMessage() !== null"
+                    [disabled]="isFormSectionDisabled()"
+                  />
+                  @if (getDiscountErrorMessage()) {
+                    <div class="invalid-feedback d-block mt-1">
+                      {{ getDiscountErrorMessage() }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card total-card total-card--success border-0">
+                <div class="card-body total-body d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="label text-muted small mb-1">{{ 'studentFeesPlan.totals.netAmount' | translate }}</div>
+                    <div class="value h5 mb-0 text-success">{{ formatCurrency(netAmount()) }}</div>
+                  </div>
+                  <div class="pill-icon text-success">
+                    <i class="bi bi-cash-coin"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Summary Section -->
+      <div class="content-card" [class.disabled-section]="isFormSectionDisabled()">
+        <div class="card-body">
+          <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">{{ 'studentFeesPlan.planSummary.title' | translate }}</h5>
+            <span class="text-muted small">{{ 'studentFeesPlan.planSummary.totalAmount' | translate }}: <strong class="text-primary">{{ formatCurrency(netAmount()) }}</strong></span>
+          </div>
+          
+          <div class="row g-3 align-items-stretch plan-summary-row">
+            <div class="col-md-4">
+              <label class="form-label">{{ 'studentFeesPlan.planSummary.installmentsCount' | translate }}</label>
+              <div class="d-flex gap-2">
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="installmentsCount"
+                  min="1"
+                  max="24"
+                  [class.is-invalid]="feesPlanForm.get('installmentsCount')?.invalid && feesPlanForm.get('installmentsCount')?.touched"
+                  [disabled]="isFormSectionDisabled()"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="setMonthlyInstallments()"
+                  [disabled]="isFormSectionDisabled()"
+                >
+                  12x
+                </button>
+              </div>
+              <div class="form-text text-muted mt-1">{{ 'studentFeesPlan.planSummary.monthlyHint' | translate:'{'+'}' || 'Set to 12 for monthly installments' }}</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ 'studentFeesPlan.planSummary.firstDueDate' | translate }}</label>
+              <div class="input-group date-input-group">
+                <input
+                  class="form-control"
+                  placeholder="yyyy-mm-dd"
+                  formControlName="firstDueDate"
+                  ngbDatepicker
+                  #dp="ngbDatepicker"
+                  [container]="'body'"
+                  [placement]="'bottom-start'"
+                  autocomplete="off"
+                  [class.is-invalid]="feesPlanForm.get('firstDueDate')?.invalid && feesPlanForm.get('firstDueDate')?.touched"
+                  [disabled]="isFormSectionDisabled()"
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  (click)="dp.toggle()"
+                  type="button"
+                  [disabled]="isFormSectionDisabled()"
+                >
+                  <i class="bi bi-calendar"></i>
+                </button>
+                <div class="form-text text-muted w-100 mt-1">
+                  {{ 'studentFeesPlan.planSummary.firstDueDateHint' | translate:'{'+'}' }}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 generate-col">
+              <button
+                type="button"
+                class="btn btn-primary w-100 h-100 d-flex align-items-center justify-content-center gap-2 generate-btn"
+                (click)="generateInstallments()"
+                [disabled]="!canGenerate()"
+              >
+                <i class="bi bi-calendar-check"></i>
+                {{ 'studentFeesPlan.generate' | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Stale Plan Warning -->
+          @if (planStale() && installments().length > 0) {
+            <div class="alert alert-warning mt-3 mb-0">
+              <i class="bi bi-exclamation-triangle"></i>
+              {{ 'studentFeesPlan.planStale' | translate }}
+            </div>
+          }
+
+          <!-- Installments Table -->
+          @if (installments().length > 0) {
+            <div class="table-responsive mt-4">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th width="60">#</th>
+                    <th>{{ 'studentFeesPlan.installments.firstDueDate' | translate }}</th>
+                    <th>{{ 'studentFeesPlan.installments.netAmount' | translate }}</th>
+                    <th>{{ 'studentFeesPlan.installments.status' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (installment of installments(); track installment.number) {
+                    <tr>
+                      <td>{{ installment.number }}</td>
+                      <td>{{ formatDate(installment.dueDate) }}</td>
+                      <td>{{ formatCurrency(installment.amount) }}</td>
+                      <td>
+                        <span class="badge" [ngClass]="getStatusBadgeClass(installment.status)">
+                          {{ 'studentFeesPlan.installments.status.' + installment.status.toLowerCase() | translate }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Save Button -->
+            <div class="d-flex justify-content-end mt-4">
+              <button
+                type="button"
+                class="btn btn-success btn-lg"
+                (click)="saveFeePlan()"
+                [disabled]="saving() || planStale()"
+              >
+                @if (saving()) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                } @else {
+                  <i class="bi bi-save me-2"></i>
+                }
+                @if (existingFeePlanId()) {
+                  {{ 'studentFeesPlan.update' | translate }}
+                } @else {
+                  {{ 'studentFeesPlan.save' | translate }}
+                }
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </form>
+  }
+</div>

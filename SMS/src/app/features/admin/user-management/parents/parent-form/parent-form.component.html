@@ -1,0 +1,304 @@
+<div class="content-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-person-plus"></i>
+      @if (mode === 'edit') {
+        {{ 'parents.editTitle' | translate }}
+      } @else if (mode === 'view') {
+        {{ 'parents.viewTitle' | translate }}
+      } @else {
+        {{ 'parents.addTitle' | translate }}
+      }
+    </h1>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="parentForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Form Fields -->
+        <div class="col-12">
+          <!-- Section 1: Personal Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-person"></i>
+                {{ 'parents.personalInfo' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-4">
+                <!-- Photo Section -->
+                <div class="col-12 col-lg-3 order-lg-last">
+                  <div class="photo-section">
+                    <label class="app-label form-label text-center d-block mb-3">{{ 'parents.fields.photo' | translate }}</label>
+                    <div class="text-center">
+                      <img
+                        [src]="getPhotoUrl(photoUrl())"
+                        alt="Parent Photo"
+                        class="parent-photo"
+                        onerror="this.src='/assets/images/default-avatar.svg'"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Form Fields -->
+                <div class="col-12 col-lg-9">
+                  <div class="row g-3">
+                    <!-- Row 1: Names -->
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">الاسم الأول</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="submitted() && parentForm.get('firstName')?.invalid"
+                          formControlName="firstName"
+                          [readonly]="mode === 'view'"
+                        />
+                        @if (submitted() && parentForm.get('firstName')?.invalid) {
+                          <div class="app-error invalid-feedback">الاسم الأول مطلوب</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">الاسم الثاني</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="secondName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">الاسم الثالث</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="thirdName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">الاسم الرابع</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="fourthName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Row 2: Gender, Nationality, National ID -->
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">الجنس</label>
+                        <select
+                          class="app-control form-select"
+                          [class.is-invalid]="submitted() && parentForm.get('genderId')?.invalid"
+                          formControlName="genderId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (gender of genders(); track gender.id) {
+                            <option [value]="gender.id">{{ gender.name || gender.nameAr }}</option>
+                          }
+                        </select>
+                        @if (submitted() && parentForm.get('genderId')?.invalid) {
+                          <div class="app-error invalid-feedback">الجنس مطلوب</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">الجنسية</label>
+                        <select
+                          class="app-control form-select"
+                          [class.is-invalid]="submitted() && parentForm.get('nationalityId')?.invalid"
+                          formControlName="nationalityId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (nationality of nationalities(); track nationality.id) {
+                            <option [value]="nationality.id">{{ nationality.name || nationality.nameAr }}</option>
+                          }
+                        </select>
+                        @if (submitted() && parentForm.get('nationalityId')?.invalid) {
+                          <div class="app-error invalid-feedback">الجنسية مطلوبة</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">الرقم الوطني</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="submitted() && parentForm.get('nationalId')?.invalid"
+                          formControlName="nationalId"
+                          [readonly]="mode === 'view'"
+                        />
+                        @if (submitted() && parentForm.get('nationalId')?.invalid) {
+                          <div class="app-error invalid-feedback">الرقم الوطني مطلوب</div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Address -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-geo-alt"></i>
+                {{ 'parents.address' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">العنوان</label>
+                    <textarea
+                      class="app-control form-control"
+                      formControlName="address"
+                      rows="3"
+                      [readonly]="mode === 'view'"
+                      [placeholder]="'parents.addressPlaceholder' | translate"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Contact Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-telephone"></i>
+                {{ 'parents.contactInfo' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">البريد الإلكتروني</label>
+                    <input
+                      type="email"
+                      class="app-control form-control"
+                      formControlName="email"
+                      [readonly]="mode === 'view'"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">رقم الهاتف</label>
+                    <input
+                      type="tel"
+                      class="app-control form-control"
+                      formControlName="phoneNumber"
+                      [readonly]="mode === 'view'"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Students -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-people"></i>
+                {{ 'parents.students' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">الطلاب</label>
+                    <ng-select
+                      [items]="students()"
+                      bindLabel="displayLabel"
+                      bindValue="id"
+                      formControlName="studentIds"
+                      [multiple]="true"
+                      [closeOnSelect]="false"
+                      [clearable]="true"
+                      [searchable]="true"
+                      [placeholder]="'parents.selectStudents' | translate"
+                      [disabled]="mode === 'view'"
+                      [class.is-invalid]="submitted() && parentForm.get('studentIds')?.invalid"
+                    >
+                    </ng-select>
+                    @if (mode === 'view' && parentForm.get('studentIds')?.value?.length > 0) {
+                      <div class="mt-2">
+                        @for (student of getSelectedStudents(); track student.id) {
+                          <span class="badge bg-primary me-2 mb-2">
+                            {{ student.studentNumber }} - {{ student.fullName }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      @if (mode !== 'view') {
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()">
+            <i class="bi bi-x-circle"></i>
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            }
+            <i class="bi bi-check-circle"></i>
+            {{ mode === 'edit' ? ('common.update' | translate) : ('common.save' | translate) }}
+          </button>
+        </div>
+      } @else {
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()">
+            <i class="bi bi-arrow-right"></i>
+            {{ 'common.back' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="onEdit()">
+            <i class="bi bi-pencil"></i>
+            {{ 'common.edit' | translate }}
+          </button>
+        </div>
+      }
+    </form>
+  }
+</div>

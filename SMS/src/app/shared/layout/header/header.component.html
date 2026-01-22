@@ -1,0 +1,57 @@
+<header class="header">
+  <div class="header-content">
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" (click)="onToggleSidebar()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <i class="bi bi-search search-icon"></i>
+      <input 
+        type="text" 
+        class="search-input" 
+        [placeholder]="'header.search' | translate" 
+      />
+      <i [class]="searchEndIcon()" class="search-end-icon"></i>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <!-- Notifications -->
+      <button class="action-btn notifications-btn">
+        <i class="bi bi-bell"></i>
+        <span class="badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+      </button>
+
+      <!-- Language Toggle -->
+      <button 
+        class="action-btn" 
+        (click)="onToggleLanguage()"
+        [title]="'header.language' | translate"
+      >
+        <i class="bi bi-globe"></i>
+        <span class="lang-text">{{ currentLanguageLabel() }}</span>
+      </button>
+
+      <!-- Settings -->
+      <button class="action-btn">
+        <i class="bi bi-gear"></i>
+      </button>
+
+      <!-- Logout -->
+      <button 
+        class="action-btn" 
+        (click)="onLogout()"
+        [title]="'header.logout' | translate"
+      >
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-container">
+    <app-breadcrumb></app-breadcrumb>
+  </div>
+</header>

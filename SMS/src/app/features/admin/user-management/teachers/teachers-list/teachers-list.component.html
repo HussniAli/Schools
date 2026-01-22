@@ -1,0 +1,223 @@
+<div class="content-container full-width" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-person-badge"></i>
+      {{ 'teachers.title' | translate }}
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-danger" (click)="onExportPdf()">
+        <i class="bi bi-file-pdf"></i>
+        PDF
+      </button>
+      <button type="button" class="btn btn-outline-success" (click)="onExportExcel()">
+        <i class="bi bi-file-excel"></i>
+        Excel
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="onPrint()">
+        <i class="bi bi-printer"></i>
+        {{ 'common.print' | translate }}
+      </button>
+      <a routerLink="/admin/users/teachers/add" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        {{ 'teachers.add' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ 'teachers.search' | translate }}</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+              (keyup.enter)="onSearch()"
+              [placeholder]="'teachers.searchPlaceholder' | translate"
+            />
+            @if (searchTerm()) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="onSearchClear()"
+                [title]="'common.clear' | translate"
+              >
+                <i class="bi bi-x"></i>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'teachers.sortBy' | translate }}</label>
+          <select
+            class="form-select"
+            [value]="sortBy()"
+            (change)="onSortChange($any($event.target).value)"
+          >
+            <option value="employeeNumber">{{ 'teachers.employeeNumber' | translate }}</option>
+            <option value="fullName">{{ 'teachers.fullName' | translate }}</option>
+            <option value="specialization">{{ 'teachers.specialization' | translate }}</option>
+            <option value="hireDate">{{ 'teachers.hireDate' | translate }}</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'teachers.sortDirection' | translate }}</label>
+          <div class="btn-group w-100" role="group">
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="!sortDescending()"
+              [class.btn-outline-primary]="sortDescending()"
+              (click)="onSortDirectionChange(false)"
+              [title]="'common.ascending' | translate"
+            >
+              <i class="bi bi-arrow-up"></i>
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="sortDescending()"
+              [class.btn-outline-primary]="!sortDescending()"
+              (click)="onSortDirectionChange(true)"
+              [title]="'common.descending' | translate"
+            >
+              <i class="bi bi-arrow-down"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label">{{ 'common.search' | translate }}</label>
+          <button type="button" class="btn btn-primary w-100" (click)="onSearch()">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teachers Table -->
+  <div class="content-card">
+    <div class="card-body">
+      @if (loading()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+          </div>
+        </div>
+      } @else if (error()) {
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle"></i>
+          {{ error() }}
+        </div>
+      } @else if (items().length === 0) {
+        <div class="text-center py-5">
+          <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+          <p class="text-muted mt-3">{{ 'teachers.noTeachers' | translate }}</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>{{ 'teachers.employeeNumber' | translate }}</th>
+                <th>{{ 'teachers.fullName' | translate }}</th>
+                <th>{{ 'teachers.email' | translate }}</th>
+                <th>{{ 'teachers.phoneNumber' | translate }}</th>
+                <th>{{ 'teachers.specialization' | translate }}</th>
+                <th>{{ 'teachers.hireDate' | translate }}</th>
+                <th class="text-end">{{ 'common.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (teacher of items(); track teacher.id) {
+                <tr>
+                  <td>{{ teacher.employeeNumber }}</td>
+                  <td>{{ teacher.fullName }}</td>
+                  <td>{{ teacher.email }}</td>
+                  <td>{{ teacher.phoneNumber }}</td>
+                  <td>{{ teacher.specialization }}</td>
+                  <td>{{ teacher.hireDate | date:'yyyy-MM-dd' }}</td>
+                  <td class="text-end">
+                    <div class="btn-group" role="group">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-info"
+                        (click)="onView(teacher.id)"
+                        [title]="'common.view' | translate"
+                      >
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="onEdit(teacher.id)"
+                        [title]="'common.edit' | translate"
+                      >
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="onDelete(teacher.id)"
+                        [title]="'common.delete' | translate"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <div>
+            <label class="form-label me-2">{{ 'common.pageSize' | translate }}:</label>
+            <select
+              class="form-select d-inline-block w-auto"
+              [value]="pageSize()"
+              (change)="onPageSizeChange(+$any($event.target).value)"
+            >
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+            <span class="ms-2 text-muted">
+              {{ 'common.showing' | translate }} {{ (page() - 1) * pageSize() + 1 }} - {{ Math.min(page() * pageSize(), totalCount()) }} {{ 'common.of' | translate }} {{ totalCount() }}
+            </span>
+          </div>
+          <nav>
+            <ul class="pagination mb-0">
+              <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                <a class="page-link" (click)="onPageChange(page() - 1)" href="javascript:void(0)">
+                  {{ 'common.previous' | translate }}
+                </a>
+              </li>
+              @for (p of getPageNumbers(); track p) {
+                <li class="page-item" [class.active]="p === page()">
+                  <a class="page-link" (click)="onPageChange(p)" href="javascript:void(0)">{{ p }}</a>
+                </li>
+              }
+              <li class="page-item" [class.disabled]="!hasNextPage()">
+                <a class="page-link" (click)="onPageChange(page() + 1)" href="javascript:void(0)">
+                  {{ 'common.next' | translate }}
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      }
+    </div>
+  </div>
+</div>

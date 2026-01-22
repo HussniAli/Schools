@@ -1,0 +1,125 @@
+<div class="lesson-selector-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  @if (loading()) {
+    <div class="text-center py-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'exams.lessonSelector.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else if (!courseId) {
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i>
+      {{ 'exams.lessonSelector.selectCourseFirst' | translate }}
+    </div>
+  } @else if (units().length === 0) {
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ 'exams.lessonSelector.noUnitsFound' | translate }}
+    </div>
+  } @else {
+    <!-- Unit Filter -->
+    <div class="mb-3">
+      <label class="form-label">{{ 'exams.lessonSelector.filterByUnit' | translate }}</label>
+      <ng-select
+        [items]="unitOptions()"
+        bindLabel="name"
+        bindValue="id"
+        [multiple]="true"
+        [clearable]="true"
+        [searchable]="true"
+        [disabled]="disabled"
+        [ngModel]="selectedUnitIds()"
+        (ngModelChange)="onUnitChange($event)"
+        [placeholder]="'exams.lessonSelector.selectUnits' | translate"
+        [closeOnSelect]="false"
+      >
+      </ng-select>
+      @if (selectedUnitIds().length === 0) {
+        <small class="text-muted d-block mt-1">{{ 'exams.lessonSelector.allUnitsSelected' | translate }}</small>
+      } @else {
+        <small class="text-muted d-block mt-1">{{ 'exams.lessonSelector.unitsSelected' | translate: { count: selectedUnitIds().length } }}</small>
+      }
+    </div>
+
+    <!-- Selected Lessons Display -->
+    @if (selectedLessons().length > 0) {
+      <div class="mb-3">
+        <label class="form-label">{{ 'exams.lessonSelector.selectedLessons' | translate }} ({{ selectedLessons().length }})</label>
+        <div class="selected-lessons-container">
+          @for (lesson of selectedLessons(); track lesson.id) {
+            <span class="badge bg-primary lesson-badge">
+              {{ lesson.unitName }} - {{ lesson.name }}
+              @if (!disabled) {
+                <i class="bi bi-x-circle ms-1" (click)="removeLesson(lesson.id)" style="cursor: pointer;"></i>
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Lesson Actions -->
+    <div class="mb-3 d-flex justify-content-end gap-2">
+      <button 
+        type="button" 
+        class="btn btn-outline-primary btn-sm"
+        (click)="selectAllLessons()"
+        [disabled]="disabled || filteredLessons().length === 0"
+      >
+        <i class="bi bi-check-all"></i>
+        {{ 'exams.lessonSelector.selectAll' | translate }}
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-outline-secondary btn-sm"
+        (click)="clearAllLessons()"
+        [disabled]="disabled || selectedLessonIds.length === 0"
+      >
+        <i class="bi bi-x-circle"></i>
+        {{ 'exams.lessonSelector.clearAll' | translate }}
+      </button>
+    </div>
+
+    <!-- Lessons Grid -->
+    @if (filteredLessons().length > 0) {
+      <div class="lessons-grid">
+        @for (item of filteredLessons(); track item.lesson.id) {
+          <div 
+            class="lesson-card"
+            [class.selected]="isLessonSelected(item.lesson.id)"
+            (click)="!disabled && toggleLesson(item.lesson.id)"
+            [style.cursor]="disabled ? 'default' : 'pointer'"
+          >
+            <div class="lesson-card-content">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [checked]="isLessonSelected(item.lesson.id)"
+                  [disabled]="disabled"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleLesson(item.lesson.id)"
+                />
+                <label class="form-check-label">
+                  <strong>{{ getLocalizedName(item.lesson.nameAr, item.lesson.nameEn) }}</strong>
+                  <br>
+                  <small class="text-muted">{{ getLocalizedName(item.unit.nameAr, item.unit.nameEn) }}</small>
+                </label>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+        <p class="mt-2">
+          @if (selectedUnitIds().length > 0) {
+            {{ 'exams.lessonSelector.noLessonsInSelectedUnits' | translate }}
+          } @else {
+            {{ 'exams.lessonSelector.noLessonsFound' | translate }}
+          }
+        </p>
+      </div>
+    }
+  }
+</div>

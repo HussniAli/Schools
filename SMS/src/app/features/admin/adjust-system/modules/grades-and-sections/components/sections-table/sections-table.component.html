@@ -1,0 +1,86 @@
+<div class="sections-table">
+  <!-- Table Header -->
+  <div class="table-header mb-3">
+    <h5 class="mb-0">
+      <i class="bi bi-table"></i>
+      {{ 'gradesAndSections.sectionsTable.title' | translate }}
+    </h5>
+  </div>
+
+  <!-- Table -->
+  @if (sections.length > 0) {
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>{{ 'gradesAndSections.sectionsTable.number' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.nameAr' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.buildingName' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.floorNumber' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.capacity' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.isActive' | translate }}</th>
+            <th>{{ 'gradesAndSections.sectionsTable.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (section of sections; track section.id; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td>
+                <strong>{{ section.nameAr }}</strong>
+                @if (section.nameEn) {
+                  <br>
+                  <small class="text-muted">{{ section.nameEn }}</small>
+                }
+              </td>
+              <td>{{ section.buildingName || '-' }}</td>
+              <td>{{ section.floorNumber || 0 }}</td>
+              <td>{{ section.capacity || 0 }}</td>
+              <td>
+                @if (section.isActive) {
+                  <span class="badge bg-success">
+                    <i class="bi bi-check-circle"></i>
+                    {{ 'common.active' | translate }}
+                  </span>
+                } @else {
+                  <span class="badge bg-secondary">
+                    <i class="bi bi-x-circle"></i>
+                    {{ 'common.inactive' | translate }}
+                  </span>
+                }
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="onEdit(section)"
+                    [title]="'common.edit' | translate">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="onDelete(section)"
+                    [disabled]="isDeleting(section.id)"
+                    [title]="'common.delete' | translate">
+                    @if (isDeleting(section.id)) {
+                      <span class="spinner-border spinner-border-sm" role="status"></span>
+                    } @else {
+                      <i class="bi bi-trash"></i>
+                    }
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty-table">
+      <i class="bi bi-inbox text-muted"></i>
+      <p class="text-muted mt-2">{{ 'gradesAndSections.sectionsTable.empty' | translate }}</p>
+    </div>
+  }
+</div>

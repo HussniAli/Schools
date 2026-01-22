@@ -1,0 +1,255 @@
+<div class="content-container max-width">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-calendar-event"></i>
+      @if (isEditMode()) {
+        {{ 'academicYears.editTitle' | translate }}
+      } @else {
+        {{ 'academicYears.addTitle' | translate }}
+      }
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'academicYears.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Form -->
+  @if (!loading()) {
+    <form [formGroup]="academicYearForm" (ngSubmit)="onSubmit()">
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'academicYears.basicInfo' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <!-- Name -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'academicYears.name' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('name')"
+                formControlName="name"
+                [placeholder]="'academicYears.namePlaceholder' | translate"
+              />
+              @if (getFieldError('name')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('name') }}
+                </div>
+              }
+            </div>
+
+            <!-- Is Current Year -->
+            <div class="col-md-6">
+              <label class="form-label">{{ 'academicYears.isCurrentYear' | translate }}</label>
+              <div class="form-check form-switch mt-2">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="isCurrentYear"
+                  id="isCurrentYear"
+                />
+                <label class="form-check-label" for="isCurrentYear">
+                  {{ 'academicYears.markAsCurrent' | translate }}
+                </label>
+              </div>
+            </div>
+
+            <!-- Start Date -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'academicYears.startDate' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('startDate')"
+                formControlName="startDate"
+              />
+              @if (getFieldError('startDate')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('startDate') }}
+                </div>
+              }
+              @if (academicYearForm.errors?.['dateRange']) {
+                <div class="invalid-feedback d-block">
+                  {{ 'academicYears.dateRangeError' | translate }}
+                </div>
+              }
+            </div>
+
+            <!-- End Date -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'academicYears.endDate' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('endDate')"
+                formControlName="endDate"
+              />
+              @if (getFieldError('endDate')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('endDate') }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semesters Section -->
+      <div class="content-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ 'academicYears.semesters' | translate }}</h5>
+          <button
+            type="button"
+            class="btn btn-sm btn-primary"
+            (click)="addSemester()"
+          >
+            <i class="bi bi-plus-circle"></i>
+            {{ 'academicYears.addSemester' | translate }}
+          </button>
+        </div>
+        <div class="card-body">
+          @if (semestersFormArray.length === 0) {
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-calendar-x" style="font-size: 2rem;"></i>
+              <p class="mt-2">{{ 'academicYears.noSemesters' | translate }}</p>
+            </div>
+          } @else {
+            <div formArrayName="semesters">
+              @for (semester of semestersFormArray.controls; track $index) {
+                <div [formGroupName]="$index" class="semester-item mb-3 p-3 border rounded">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h6 class="mb-0">
+                      {{ 'academicYears.semester' | translate }} {{ $index + 1 }}
+                    </h6>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="removeSemester($index)"
+                    >
+                      <i class="bi bi-trash"></i>
+                      {{ 'common.delete' | translate }}
+                    </button>
+                  </div>
+                  <div class="row g-3">
+                    <!-- Semester Name -->
+                    <div class="col-md-4">
+                      <label class="form-label">
+                        {{ 'academicYears.semesterName' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        [class.is-invalid]="isSemesterFieldInvalid($index, 'name')"
+                        formControlName="name"
+                        [placeholder]="'academicYears.semesterNamePlaceholder' | translate"
+                      />
+                      @if (getSemesterFieldError($index, 'name')) {
+                        <div class="invalid-feedback d-block">
+                          {{ getSemesterFieldError($index, 'name') }}
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Semester Start Date -->
+                    <div class="col-md-4">
+                      <label class="form-label">
+                        {{ 'academicYears.startDate' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        class="form-control"
+                        [class.is-invalid]="isSemesterFieldInvalid($index, 'startDate')"
+                        formControlName="startDate"
+                      />
+                      @if (getSemesterFieldError($index, 'startDate')) {
+                        <div class="invalid-feedback d-block">
+                          {{ getSemesterFieldError($index, 'startDate') }}
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Semester End Date -->
+                    <div class="col-md-4">
+                      <label class="form-label">
+                        {{ 'academicYears.endDate' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        class="form-control"
+                        [class.is-invalid]="isSemesterFieldInvalid($index, 'endDate')"
+                        formControlName="endDate"
+                      />
+                      @if (getSemesterFieldError($index, 'endDate')) {
+                        <div class="invalid-feedback d-block">
+                          {{ getSemesterFieldError($index, 'endDate') }}
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="onCancel()"
+          [disabled]="saving()"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="academicYearForm.invalid || saving()"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+          } @else {
+            <i class="bi bi-check-circle me-2"></i>
+          }
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

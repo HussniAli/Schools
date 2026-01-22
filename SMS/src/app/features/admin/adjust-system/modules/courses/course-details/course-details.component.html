@@ -1,0 +1,188 @@
+<div class="content-container full-width">
+  @if (loading()) {
+    <div class="content-card">
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ 'courses.loading' | translate }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="content-card">
+      <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ error() }}
+      </div>
+    </div>
+  }
+
+  @if (!loading() && course()) {
+    <!-- Page Header -->
+    <div class="page-header simple mb-4">
+      <h1 class="page-title">
+        <i class="bi bi-journal-bookmark"></i>
+        {{ 'courses.details' | translate }}
+      </h1>
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary" (click)="onBack()">
+          <i class="bi bi-arrow-left"></i>
+          {{ 'common.back' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="onEdit()">
+          <i class="bi bi-pencil"></i>
+          {{ 'courses.edit' | translate }}
+        </button>
+        @if (course() && !selectedUnit() && !selectedLesson()) {
+          <button type="button" class="btn btn-primary" (click)="onAddUnit()">
+            <i class="bi bi-plus-circle"></i>
+            {{ 'courses.addUnit' | translate }}
+          </button>
+        }
+        @if (selectedUnit() && !selectedLesson()) {
+          <button type="button" class="btn btn-primary" (click)="onAddLesson()">
+            <i class="bi bi-plus-circle"></i>
+            {{ 'courses.addLesson' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Course Info Card -->
+    <div class="content-card mb-4">
+      <div class="card-header">
+        <h3 class="mb-0">
+          <i class="bi bi-info-circle"></i>
+          {{ 'courses.courseInfo' | translate }}
+        </h3>
+      </div>
+      <div class="card-body compact-info">
+        <div class="row g-2">
+          <!-- Book Name (Arabic) -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.bookNameAr' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.bookNameAr }}</div>
+          </div>
+
+          <!-- Book Name (English) -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.bookNameEn' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.bookNameEn }}</div>
+          </div>
+
+          <!-- Educational Stage -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.educationalStage' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.educationalStageName }}</div>
+          </div>
+
+          <!-- Grade -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.grade' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.gradeName }}</div>
+          </div>
+
+          <!-- Subject -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.subject' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.subjectName }}</div>
+          </div>
+
+          <!-- Evaluation System -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.evaluationSystem' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.evaluationSystemName }}</div>
+          </div>
+
+          <!-- Behavioral Objectives -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.behavioralObjectives' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.behavioralObjectivesName }}</div>
+          </div>
+
+          <!-- Number of Semesters -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.numberOfSemesters' | translate }}</label>
+            <div class="form-control-plaintext compact">{{ course()?.numberOfSemesters }}</div>
+          </div>
+
+          <!-- Is Active -->
+          <div class="col-md-4 col-sm-6">
+            <label class="form-label fw-bold small">{{ 'courses.isActive' | translate }}</label>
+            <div class="form-control-plaintext compact">
+              @if (course()?.isActive) {
+                <span class="badge bg-success">{{ 'common.active' | translate }}</span>
+              } @else {
+                <span class="badge bg-secondary">{{ 'common.inactive' | translate }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Structure -->
+    <div class="course-structure-container">
+      <!-- Tree Panel (Right Side) -->
+      <div class="tree-panel">
+        <div class="content-card">
+          <div class="card-header">
+            <h3 class="mb-0">
+              <i class="bi bi-diagram-3"></i>
+              {{ 'courses.courseStructure' | translate }}
+            </h3>
+          </div>
+          <div class="card-body p-0">
+            <app-course-tree
+              #treeComponent
+              [units]="course()?.units || []"
+              (unitSelected)="onUnitSelected($event)"
+              (lessonSelected)="onLessonSelected($event)">
+            </app-course-tree>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Panel (Left Side) -->
+      <div class="main-panel">
+        <!-- Unit Form -->
+        @if (unitFormMode()) {
+          <div class="form-card mb-4">
+            <app-unit-form
+              [courseId]="course()?.id"
+              [unit]="currentUnit()"
+              [mode]="unitFormMode()!"
+              (saved)="onUnitSaved()"
+              (cancelled)="unitFormMode.set(null); currentUnit.set(null)"
+              (deleted)="onUnitDeleted()">
+            </app-unit-form>
+          </div>
+        }
+
+        <!-- Lesson Form -->
+        @if (lessonFormMode()) {
+          <div class="form-card mb-4">
+            <app-lesson-form
+              [unitId]="selectedUnit()?.id"
+              [lesson]="getSelectedLessonDto()"
+              [mode]="lessonFormMode()!"
+              (saved)="onLessonSaved()"
+              (cancelled)="lessonFormMode.set(null); selectedLesson.set(null)"
+              (deleted)="onLessonDeleted()">
+            </app-lesson-form>
+          </div>
+        }
+
+        <!-- Empty State -->
+        @if (!unitFormMode() && !lessonFormMode() && !selectedUnit()) {
+          <div class="empty-state">
+            <i class="bi bi-diagram-3 text-muted" style="font-size: 4rem;"></i>
+            <h5 class="mt-3">{{ 'courses.selectFromTree' | translate }}</h5>
+            <p class="text-muted">{{ 'courses.selectFromTreeDescription' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

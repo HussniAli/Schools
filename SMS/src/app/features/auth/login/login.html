@@ -1,0 +1,160 @@
+<div class="login-page">
+  <!-- Left Side - Background Image -->
+  <div class="login-left">
+    <div class="login-overlay">
+      <div class="login-branding">
+        <i class="bi bi-mortarboard-fill"></i>
+        <h1>{{ 'app.title' | translate }}</h1>
+        <p>{{ 'auth.signInToAccount' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side - Login Form -->
+  <div class="login-right">
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleLanguage()"
+        [attr.aria-label]="'Switch language'">
+        <i class="bi bi-globe me-1"></i>
+        {{ currentLanguage() === 'ar' ? 'English' : 'العربية' }}
+      </button>
+    </div>
+
+    <div class="login-form-container">
+      <!-- Logo and Title -->
+      <div class="text-center mb-4">
+        <div class="mb-3">
+          <i class="bi bi-mortarboard-fill text-primary" style="font-size: 3.5rem;"></i>
+        </div>
+        <h2 class="fw-bold mb-2">{{ 'auth.welcomeBack' | translate }}</h2>
+        <p class="text-muted">{{ 'auth.signInToAccount' | translate }}</p>
+      </div>
+
+      <!-- Alert Messages -->
+      @if (errorMessage()) {
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ errorMessage() }}
+        <button type="button" class="btn-close" (click)="errorMessage.set('')"></button>
+      </div>
+      }
+
+      @if (successMessage()) {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ successMessage() }}
+        <button type="button" class="btn-close" (click)="successMessage.set('')"></button>
+      </div>
+      }
+
+      <!-- Login Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <!-- Email or Username Field -->
+        <div class="mb-3">
+          <label for="emailOrUsername" class="form-label">
+            <i class="bi bi-person me-1"></i>{{ 'auth.emailOrUsername' | translate }}
+          </label>
+          <input type="text" class="form-control form-control-lg" id="emailOrUsername" formControlName="emailOrUsername"
+            [placeholder]="'auth.emailOrUsernamePlaceholder' | translate"
+            [class.is-invalid]="emailOrUsername?.invalid && (emailOrUsername?.dirty || emailOrUsername?.touched)"
+            [class.is-valid]="emailOrUsername?.valid && emailOrUsername?.dirty" />
+          @if (emailOrUsername?.invalid && (emailOrUsername?.dirty || emailOrUsername?.touched)) {
+          <div class="invalid-feedback">
+            @if (emailOrUsername?.errors?.['required']) {
+            {{ 'auth.emailOrUsernameRequired' | translate }}
+            }
+            @if (emailOrUsername?.errors?.['invalidEmailOrUsername']) {
+            {{ 'auth.invalidEmailOrUsername' | translate }}
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="mb-3">
+          <label for="password" class="form-label">
+            <i class="bi bi-lock me-1"></i>{{ 'auth.password' | translate }}
+          </label>
+          <div class="input-group">
+            <input [type]="showPassword() ? 'text' : 'password'" class="form-control form-control-lg" id="password"
+              formControlName="password" [placeholder]="'auth.passwordPlaceholder' | translate"
+              [class.is-invalid]="password?.invalid && (password?.dirty || password?.touched)"
+              [class.is-valid]="password?.valid && password?.dirty" />
+            <button class="btn btn-outline-secondary" type="button" (click)="togglePasswordVisibility()">
+              <i [class]="showPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+          @if (password?.invalid && (password?.dirty || password?.touched)) {
+          <div class="invalid-feedback d-block">
+            @if (password?.errors?.['required']) {
+            {{ 'auth.passwordRequired' | translate }}
+            }
+            @if (password?.errors?.['minlength']) {
+            {{ 'auth.passwordMinLength' | translate }}
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Remember Me and Forgot Password -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="rememberMe" id="rememberMe" />
+            <label class="form-check-label" for="rememberMe">
+              {{ 'auth.rememberMe' | translate }}
+            </label>
+          </div>
+          <a href="#" class="text-decoration-none small">
+            {{ 'auth.forgotPassword' | translate }}
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" [disabled]="loginForm.invalid || isLoading()">
+          @if (isLoading()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          {{ 'auth.signingIn' | translate }}
+          } @else {
+          <i class="bi bi-box-arrow-in-right me-2"></i>
+          {{ 'auth.signIn' | translate }}
+          }
+        </button>
+
+        <!-- Divider -->
+        <div class="position-relative my-4">
+          <hr />
+          <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+            {{ 'auth.or' | translate }}
+          </span>
+        </div>
+
+        <!-- Social Login Buttons -->
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-outline-secondary">
+            <i class="bi bi-google me-2"></i> {{ 'auth.signInWithGoogle' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary">
+            <i class="bi bi-microsoft me-2"></i> {{ 'auth.signInWithMicrosoft' | translate }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Register Link -->
+      <div class="text-center mt-4">
+        <p class="text-muted mb-0">
+          {{ 'auth.dontHaveAccount' | translate }}
+          <a href="#" class="text-decoration-none fw-bold">{{ 'auth.createAccount' | translate }}</a>
+        </p>
+      </div>
+
+      <!-- Security Info -->
+      <div class="text-center mt-4">
+        <small class="text-muted">
+          <i class="bi bi-shield-check me-1"></i>
+          {{ 'auth.secureData' | translate }}
+        </small>
+      </div>
+    </div>
+  </div>
+</div>

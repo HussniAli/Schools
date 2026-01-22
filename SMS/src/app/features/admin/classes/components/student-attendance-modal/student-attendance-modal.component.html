@@ -1,0 +1,80 @@
+@if (visible()) {
+  <div class="modal-overlay" (click)="onClose()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-calendar-check"></i>
+          {{ 'classesManagement.attendance.markAttendance' | translate }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        @if (student) {
+          <div class="student-info mb-3">
+            <div class="d-flex align-items-center gap-3">
+              @if (student.photoUrl) {
+                <img
+                  [src]="getPhotoUrl(student.photoUrl)"
+                  [alt]="student.fullName"
+                  class="student-photo-modal"
+                  onerror="this.src='/assets/images/default-avatar.svg'"
+                />
+              }
+              <div>
+                <h6 class="mb-1">{{ student.fullName }}</h6>
+                <small class="text-muted">{{ student.studentNumber }}</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ 'classesManagement.attendance.date' | translate }}</label>
+            <input
+              type="date"
+              class="form-control"
+              [value]="attendanceDate().toISOString().split('T')[0]"
+              (change)="onDateChange($event)"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ 'classesManagement.attendance.status' | translate }}</label>
+            <select
+              class="form-select"
+              [value]="selectedStatus()"
+              (change)="onStatusChange($event)"
+            >
+              @for (option of statusOptions; track option.value) {
+                <option [value]="option.value">
+                  {{ option.labelAr }} / {{ option.label }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ 'classesManagement.attendance.notes' | translate }}</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              [value]="notes()"
+              (input)="onNotesChange($event)"
+              placeholder="{{ 'classesManagement.attendance.notesPlaceholder' | translate }}"
+            ></textarea>
+          </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="saving()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="onSave()" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          }
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

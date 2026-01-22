@@ -1,0 +1,94 @@
+<div class="courses-tree">
+  <!-- Search Box -->
+  <div class="search-box mb-3">
+    <div class="input-group">
+      <span class="input-group-text">
+        <i class="bi bi-search"></i>
+      </span>
+      <input
+        type="text"
+        class="form-control"
+        [placeholder]="'courses.tree.searchPlaceholder' | translate"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="searchTerm.set($event)">
+    </div>
+  </div>
+
+  <!-- Tree -->
+  <div class="tree-list">
+    @for (stage of getFilteredTree(); track stage.id) {
+      <div class="tree-item stage-item" [class.selected]="isStageSelected(stage.id)">
+        <!-- Stage Header -->
+        <div
+          class="tree-node stage-node"
+          (click)="onStageClick(stage, $event)"
+          [class.expanded]="isStageExpanded(stage.id)">
+          <button
+            type="button"
+            class="btn-expand"
+            (click)="toggleStage(stage.id); $event.stopPropagation()">
+            <i class="bi" [class.bi-chevron-down]="isStageExpanded(stage.id)" [class.bi-chevron-right]="!isStageExpanded(stage.id)"></i>
+          </button>
+          <span class="node-label">{{ stage.nameAr }}</span>
+          @if (stage.grades && stage.grades.length > 0) {
+            <span class="badge bg-secondary">{{ stage.grades.length }}</span>
+          }
+        </div>
+
+        <!-- Grades (nested) -->
+        @if (isStageExpanded(stage.id)) {
+          <div class="tree-children">
+            @for (grade of stage.grades; track grade.id) {
+              <div class="tree-item grade-item" [class.selected]="isGradeSelected(grade.id)">
+                <!-- Grade Header -->
+                <div
+                  class="tree-node grade-node"
+                  (click)="onGradeClick(grade, stage, $event)"
+                  [class.expanded]="isGradeExpanded(grade.id)">
+                  <button
+                    type="button"
+                    class="btn-expand"
+                    (click)="toggleGrade(stage.id, grade.id, $event)">
+                    <i class="bi" [class.bi-chevron-down]="isGradeExpanded(grade.id)" [class.bi-chevron-right]="!isGradeExpanded(grade.id)"></i>
+                  </button>
+                  <span class="node-label">{{ grade.nameAr }}</span>
+                  @if (grade.courses && grade.courses.length > 0) {
+                    <span class="badge bg-info">{{ grade.courses.length }}</span>
+                  }
+                </div>
+
+                <!-- Courses (nested) -->
+                @if (isGradeExpanded(grade.id)) {
+                  <div class="tree-children">
+                    @for (course of grade.courses; track course.id) {
+                      <div
+                        class="tree-item course-item"
+                        [class.selected]="isCourseSelected(course.id)"
+                        (click)="onCourseClick(course, $event)">
+                        <div class="tree-node course-node">
+                          <i class="bi bi-journal-bookmark node-icon"></i>
+                          <span class="node-label">{{ course.bookNameAr }}</span>
+                          @if (!course.isActive) {
+                            <span class="badge bg-secondary ms-2">{{ 'common.inactive' | translate }}</span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (getFilteredTree().length === 0) {
+      <div class="empty-tree">
+        <i class="bi bi-inbox text-muted"></i>
+        <p class="text-muted mt-2">{{ 'courses.tree.empty' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>

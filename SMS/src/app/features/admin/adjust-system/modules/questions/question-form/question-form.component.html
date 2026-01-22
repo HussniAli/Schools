@@ -1,0 +1,255 @@
+<div class="content-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <div class="content-card">
+    <div class="card-header">
+      <h3 class="mb-0">
+        {{ mode === 'add' ? ('questions.addQuestion' | translate) : 
+           mode === 'edit' ? ('questions.editQuestion' | translate) : 
+           ('questions.viewQuestion' | translate) }}
+      </h3>
+    </div>
+
+    <div class="card-body">
+      @if (loading()) {
+        <div class="text-center py-5">
+          <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+          <p class="mt-2">{{ 'common.loading' | translate }}</p>
+        </div>
+      } @else {
+        <form [formGroup]="questionForm" (ngSubmit)="onSubmit()">
+          <!-- Course Selection (for filtering lessons) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">{{ 'questions.form.course' | translate }}</label>
+              <ng-select
+                formControlName="courseId"
+                [items]="courses()"
+                bindLabel="bookName"
+                bindValue="id"
+                [placeholder]="'questions.form.selectCourse' | translate"
+                [clearable]="true"
+                [searchable]="true"
+              >
+              </ng-select>
+            </div>
+
+            <!-- Lesson Selection -->
+            <div class="col-md-6">
+              <label class="form-label">{{ 'questions.form.lesson' | translate }} <span class="text-danger">*</span></label>
+              <ng-select
+                formControlName="lessonId"
+                [items]="lessons()"
+                bindLabel="name"
+                bindValue="id"
+                [placeholder]="'questions.form.selectLesson' | translate"
+                [clearable]="true"
+                [searchable]="true"
+              >
+              </ng-select>
+              @if (submitted() && questionForm.get('lessonId')?.errors?.['required']) {
+                <div class="text-danger small">{{ 'questions.validation.required' | translate }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- Question Text -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <label class="form-label">{{ 'questions.form.questionText' | translate }} <span class="text-danger">*</span></label>
+              <quill-editor
+                #editor
+                formControlName="questionText"
+                [modules]="quillModules"
+                [placeholder]="'questions.form.questionTextPlaceholder' | translate"
+                [readOnly]="mode === 'view'"
+                [styles]="{ height: '300px', width: '100%' }"
+                class="question-text-editor"
+                style="width: 100%;"
+                (onContentChanged)="onEditorContentChanged($event)"
+              ></quill-editor>
+              @if (submitted() && questionForm.get('questionText')?.errors?.['required']) {
+                <div class="text-danger small">{{ 'questions.validation.required' | translate }}</div>
+              }
+              @if (submitted() && questionForm.get('questionText')?.errors?.['maxlength']) {
+                <div class="text-danger small">{{ 'questions.validation.maxLength' | translate }}: {{ questionForm.get('questionText')?.errors?.['maxlength']?.['requiredLength'] || 2000000 }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- Question Type and Settings -->
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">{{ 'questions.form.questionType' | translate }} <span class="text-danger">*</span></label>
+              <ng-select
+                formControlName="questionType"
+                [items]="questionTypeOptions"
+                bindLabel="label"
+                bindValue="value"
+                [placeholder]="'questions.form.selectQuestionType' | translate"
+              >
+              </ng-select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">{{ 'questions.form.defaultMark' | translate }} <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                formControlName="defaultMark"
+                class="form-control"
+                step="0.01"
+                min="0.01"
+                max="100"
+              />
+              @if (submitted() && questionForm.get('defaultMark')?.errors) {
+                <div class="text-danger small">{{ 'questions.validation.invalidMark' | translate }}</div>
+              }
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">{{ 'questions.form.difficultyLevel' | translate }} <span class="text-danger">*</span></label>
+              <ng-select
+                formControlName="difficultyLevel"
+                [items]="difficultyLevelOptions"
+                bindLabel="label"
+                bindValue="value"
+                [placeholder]="'questions.form.selectDifficulty' | translate"
+              >
+              </ng-select>
+            </div>
+          </div>
+
+          <!-- Active Status -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="isActive"
+                  id="isActive"
+                />
+                <label class="form-check-label" for="isActive">
+                  {{ 'questions.form.isActive' | translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options (for MCQ and TrueFalse) -->
+          @if (requiresOptions()) {
+            <div class="row mb-3">
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0">{{ 'questions.form.options' | translate }} <span class="text-danger">*</span></label>
+                  @if (mode !== 'view' && questionType !== QuestionType.TrueFalse) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="addOption()"
+                    >
+                      <i class="bi bi-plus"></i>
+                      {{ 'questions.form.addOption' | translate }}
+                    </button>
+                  }
+                </div>
+
+                <div formArrayName="options" class="options-list">
+                  @for (option of optionsFormArray.controls; track $index) {
+                    <div [formGroupName]="$index" class="option-item mb-2 p-3 border rounded">
+                      <div class="row align-items-center">
+                        <div class="col-md-1">
+                          <label class="form-label small">{{ 'questions.form.order' | translate }}</label>
+                          <input
+                            type="number"
+                            formControlName="order"
+                            class="form-control form-control-sm"
+                          />
+                        </div>
+                        <div class="col-md-8">
+                          <label class="form-label small">{{ 'questions.form.optionText' | translate }} <span class="text-danger">*</span></label>
+                          <input
+                            type="text"
+                            formControlName="optionText"
+                            class="form-control"
+                            [placeholder]="'questions.form.optionTextPlaceholder' | translate"
+                          />
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label small">{{ 'questions.form.isCorrect' | translate }}</label>
+                          <div class="form-check form-switch">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              formControlName="isCorrect"
+                            />
+                          </div>
+                        </div>
+                        @if (mode !== 'view' && (questionType !== QuestionType.TrueFalse || optionsFormArray.length > 2)) {
+                          <div class="col-md-1">
+                            <label class="form-label small">&nbsp;</label>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger w-100"
+                              (click)="removeOption($index)"
+                            >
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (submitted() && optionsFormArray.length === 0) {
+                  <div class="text-danger small">{{ 'questions.messages.optionsRequired' | translate }}</div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Form Actions -->
+          @if (mode !== 'view') {
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="onCancel()"
+                [disabled]="saving()"
+              >
+                {{ 'common.cancel' | translate }}
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="saving() || questionForm.invalid"
+                (click)="debugButtonState()"
+              >
+                @if (saving()) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                {{ mode === 'add' ? ('common.save' | translate) : ('common.update' | translate) }}
+              </button>
+            </div>
+          } @else {
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="onCancel()"
+              >
+                {{ 'common.back' | translate }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="onEdit()"
+              >
+                {{ 'common.edit' | translate }}
+              </button>
+            </div>
+          }
+        </form>
+      }
+    </div>
+  </div>
+</div>

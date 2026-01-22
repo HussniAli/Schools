@@ -1,0 +1,313 @@
+<div class="content-container full-width">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-journal-bookmark"></i>
+      {{ 'courses.title' | translate }}
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-danger" (click)="onExportPdf()">
+        <i class="bi bi-file-pdf"></i>
+        PDF
+      </button>
+      <button type="button" class="btn btn-outline-success" (click)="onExportExcel()">
+        <i class="bi bi-file-excel"></i>
+        Excel
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="onPrint()">
+        <i class="bi bi-printer"></i>
+        {{ 'common.print' | translate }}
+      </button>
+      @if (selectedGrade() || selectedStage()) {
+        <button type="button" class="btn btn-primary" (click)="onAddCourse()">
+          <i class="bi bi-plus-circle"></i>
+          {{ 'courses.add' | translate }}
+        </button>
+      } @else {
+        <a routerLink="/admin/adjustsystem/courses/add" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i>
+          {{ 'courses.add' | translate }}
+        </a>
+      }
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ 'courses.search' | translate }}</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+              (keyup.enter)="onSearch()"
+              [placeholder]="'courses.searchPlaceholder' | translate"
+            />
+            @if (searchTerm()) {
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="onSearchClear()"
+                [title]="'common.clear' | translate"
+              >
+                <i class="bi bi-x"></i>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{ 'courses.sortBy' | translate }}</label>
+          <select
+            class="form-select"
+            [value]="sortBy()"
+            (change)="onSortChange($any($event.target).value)"
+          >
+            <option value="bookNameAr">{{ 'courses.bookNameAr' | translate }}</option>
+            <option value="educationalStageName">{{ 'courses.educationalStage' | translate }}</option>
+            <option value="gradeName">{{ 'courses.grade' | translate }}</option>
+            <option value="subjectName">{{ 'courses.subject' | translate }}</option>
+            <option value="evaluationSystemName">{{ 'courses.evaluationSystem' | translate }}</option>
+            <option value="numberOfSemesters">{{ 'courses.numberOfSemesters' | translate }}</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">{{ 'courses.sortDirection' | translate }}</label>
+          <div class="btn-group w-100" role="group">
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="!sortDescending()"
+              [class.btn-outline-primary]="sortDescending()"
+              (click)="onSortDirectionChange(false)"
+              [title]="'common.ascending' | translate"
+            >
+              <i class="bi bi-arrow-up"></i>
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="sortDescending()"
+              [class.btn-outline-primary]="!sortDescending()"
+              (click)="onSortDirectionChange(true)"
+              [title]="'common.descending' | translate"
+            >
+              <i class="bi bi-arrow-down"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label">{{ 'courses.pageSize' | translate }}</label>
+          <select
+            class="form-select"
+            [value]="pageSize()"
+            (change)="onPageSizeChange(+$any($event.target).value)"
+          >
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'courses.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Main Content Container -->
+  <div class="courses-container">
+    <!-- Table Panel -->
+    <div class="table-panel">
+      <!-- Courses Table -->
+      @if (!loading() && items().length > 0) {
+        <div class="content-card">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th (click)="onSort('bookNameAr')" style="cursor: pointer;">
+                    {{ 'courses.bookNameAr' | translate }}
+                    <i [ngClass]="'bi ' + getSortIcon('bookNameAr')"></i>
+                  </th>
+                  <th>{{ 'courses.educationalStage' | translate }}</th>
+                  <th>{{ 'courses.grade' | translate }}</th>
+                  <th>{{ 'courses.subject' | translate }}</th>
+                  <th>{{ 'courses.evaluationSystem' | translate }}</th>
+                  <th>{{ 'courses.behavioralObjectives' | translate }}</th>
+                  <th>{{ 'courses.numberOfSemesters' | translate }}</th>
+                  <th>{{ 'courses.isActive' | translate }}</th>
+                  <th>{{ 'courses.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (course of items(); track course.id) {
+                  <tr [id]="'course-' + course.id" [class.table-active]="isCourseSelected(course.id)">
+                    <td>{{ course.bookNameLocalized || course.bookNameAr }}</td>
+                    <td>{{ course.educationalStageNameLocalized || course.educationalStageName }}</td>
+                    <td>{{ course.gradeNameLocalized || course.gradeName }}</td>
+                    <td>{{ course.subjectNameLocalized || course.subjectName }}</td>
+                    <td>{{ course.evaluationSystemNameLocalized || course.evaluationSystemName }}</td>
+                    <td>{{ course.behavioralObjectivesNameLocalized || course.behavioralObjectivesName }}</td>
+                    <td>{{ course.numberOfSemesters }}</td>
+                    <td>
+                      @if (course.isActive) {
+                        <span class="badge bg-success">{{ 'common.active' | translate }}</span>
+                      } @else {
+                        <span class="badge bg-secondary">{{ 'common.inactive' | translate }}</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="btn-group btn-group-sm">
+                        <a
+                          [routerLink]="['/admin/adjustsystem/courses/course-tree', course.id]"
+                          class="btn btn-outline-success"
+                          [title]="'courses.tree.view' | translate">
+                          <i class="bi bi-diagram-3"></i>
+                        </a>
+                        <a
+                          [routerLink]="['/admin/adjustsystem/courses/details', course.id]"
+                          class="btn btn-outline-info"
+                          [title]="'courses.details' | translate">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                        <a
+                          [routerLink]="['/admin/adjustsystem/courses/edit', course.id]"
+                          class="btn btn-outline-primary"
+                          [title]="'courses.edit' | translate">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger"
+                          (click)="onDelete(course)"
+                          [title]="'courses.delete' | translate">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          @if (totalPages() > 1) {
+            <div class="card-footer">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  {{ 'courses.showing' | translate }}
+                  {{ ((page() - 1) * pageSize() + 1) }}
+                  {{ 'courses.to' | translate }}
+                  {{ Math.min(page() * pageSize(), totalCount()) }}
+                  {{ 'courses.of' | translate }}
+                  {{ totalCount() }}
+                </div>
+                <nav>
+                  <ul class="pagination mb-0">
+                    <!-- First Page -->
+                    <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                      <a class="page-link" (click)="goToFirstPage()" style="cursor: pointer;">
+                        <i class="bi bi-chevron-double-left"></i>
+                      </a>
+                    </li>
+                    <!-- Previous Page -->
+                    <li class="page-item" [class.disabled]="!hasPreviousPage()">
+                      <a class="page-link" (click)="goToPreviousPage()" style="cursor: pointer;">
+                        <i class="bi bi-chevron-left"></i>
+                      </a>
+                    </li>
+                    <!-- Page Numbers -->
+                    @for (pageNum of [].constructor(totalPages()); track $index) {
+                      <li class="page-item" [class.active]="page() === $index + 1">
+                        <a class="page-link" (click)="goToPage($index + 1)" style="cursor: pointer;">
+                          {{ $index + 1 }}
+                        </a>
+                      </li>
+                    }
+                    <!-- Next Page -->
+                    <li class="page-item" [class.disabled]="!hasNextPage()">
+                      <a class="page-link" (click)="goToNextPage()" style="cursor: pointer;">
+                        <i class="bi bi-chevron-right"></i>
+                      </a>
+                    </li>
+                    <!-- Last Page -->
+                    <li class="page-item" [class.disabled]="!hasNextPage()">
+                      <a class="page-link" (click)="goToLastPage()" style="cursor: pointer;">
+                        <i class="bi bi-chevron-double-right"></i>
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (!loading() && items().length === 0) {
+        <div class="content-card">
+          <div class="text-center py-5">
+            <i class="bi bi-journal-bookmark text-muted" style="font-size: 3rem;"></i>
+            <h5 class="mt-3">{{ 'courses.noResults' | translate }}</h5>
+            <p class="text-muted">{{ 'courses.noResultsDescription' | translate }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Courses Tree Modal -->
+  @if (showTreeModal()) {
+    <div class="modal fade show" style="display: block;" tabindex="-1" role="dialog" (click)="onCloseTreeModal()">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-diagram-3"></i>
+              {{ 'courses.tree.title' | translate }}
+            </h5>
+            <button type="button" class="btn-close" (click)="onCloseTreeModal()" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <app-courses-tree
+              [courses]="items()"
+              (courseSelected)="onTreeCourseSelected($event)"
+              (stageSelected)="onStageSelectedFromTree($event)"
+              (gradeSelected)="onGradeSelectedFromTree($event)">
+            </app-courses-tree>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="onCloseTreeModal()">
+              {{ 'common.close' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+  }
+</div>

@@ -1,0 +1,196 @@
+<div class="content-container max-width">
+  <!-- Page Title Section -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-speedometer2"></i>
+      {{ 'dashboard.title' | translate }}
+    </h1>
+    <div class="page-actions">
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline-secondary btn-sm">
+          {{ 'dashboard.timeFilters.today' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm">
+          {{ 'dashboard.timeFilters.thisWeek' | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm">
+          {{ 'dashboard.timeFilters.thisMonth' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'dashboard.stats.totalStudents' | translate }}</h6>
+          <h2 class="stat-value">1,234</h2>
+          <small class="stat-change text-success">
+            <i class="bi bi-arrow-up"></i> 12% {{ 'dashboard.stats.fromLastMonth' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon bg-success">
+          <i class="bi bi-person-workspace"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'dashboard.stats.totalTeachers' | translate }}</h6>
+          <h2 class="stat-value">87</h2>
+          <small class="stat-change text-success">
+            <i class="bi bi-arrow-up"></i> 3% {{ 'dashboard.stats.fromLastMonth' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon bg-warning">
+          <i class="bi bi-book"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'dashboard.stats.activeClasses' | translate }}</h6>
+          <h2 class="stat-value">45</h2>
+          <small class="stat-change text-muted">
+            <i class="bi bi-dash"></i> {{ 'dashboard.stats.noChange' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="stat-card">
+        <div class="stat-icon bg-danger">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="stat-label">{{ 'dashboard.stats.attendanceRate' | translate }}</h6>
+          <h2 class="stat-value">94%</h2>
+          <small class="stat-change text-success">
+            <i class="bi bi-arrow-up"></i> 2% {{ 'dashboard.stats.fromLastMonth' | translate }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity & Quick Stats -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="content-card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-clock-history"></i> 
+            {{ 'dashboard.recentActivity.title' | translate }}
+          </h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'dashboard.recentActivity.studentColumn' | translate }}</th>
+                <th>{{ 'dashboard.recentActivity.activityColumn' | translate }}</th>
+                <th>{{ 'dashboard.recentActivity.dateColumn' | translate }}</th>
+                <th>{{ 'dashboard.recentActivity.statusColumn' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>أحمد محمد</td>
+                <td>{{ 'dashboard.recentActivity.activities.homeworkSubmit' | translate }}</td>
+                <td>{{ 'dashboard.recentActivity.timeAgo.hoursAgo' | translate }}</td>
+                <td>
+                  <span class="badge bg-success">
+                    {{ 'dashboard.recentActivity.statuses.completed' | translate }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>فاطمة علي</td>
+                <td>{{ 'dashboard.recentActivity.activities.examSchedule' | translate }}</td>
+                <td>{{ 'dashboard.recentActivity.timeAgo.fiveHoursAgo' | translate }}</td>
+                <td>
+                  <span class="badge bg-warning">
+                    {{ 'dashboard.recentActivity.statuses.pending' | translate }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>محمد حسن</td>
+                <td>{{ 'dashboard.recentActivity.activities.attendanceRecord' | translate }}</td>
+                <td>{{ 'dashboard.recentActivity.timeAgo.dayAgo' | translate }}</td>
+                <td>
+                  <span class="badge bg-success">
+                    {{ 'dashboard.recentActivity.statuses.present' | translate }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>سارة خالد</td>
+                <td>{{ 'dashboard.recentActivity.activities.gradesUpdate' | translate }}</td>
+                <td>{{ 'dashboard.recentActivity.timeAgo.twoDaysAgo' | translate }}</td>
+                <td>
+                  <span class="badge bg-info">
+                    {{ 'dashboard.recentActivity.statuses.updated' | translate }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="content-card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="bi bi-calendar-event"></i> 
+            {{ 'dashboard.upcomingEvents.title' | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">15</div>
+              <div class="event-month">{{ 'dashboard.upcomingEvents.months.january' | translate }}</div>
+            </div>
+            <div class="event-details">
+              <h6>{{ 'dashboard.upcomingEvents.events.parentsMeeting' | translate }}</h6>
+              <small>{{ 'dashboard.upcomingEvents.times.morning' | translate }}</small>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">20</div>
+              <div class="event-month">{{ 'dashboard.upcomingEvents.months.january' | translate }}</div>
+            </div>
+            <div class="event-details">
+              <h6>{{ 'dashboard.upcomingEvents.events.finalExams' | translate }}</h6>
+              <small>{{ 'dashboard.upcomingEvents.times.allDay' | translate }}</small>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">25</div>
+              <div class="event-month">{{ 'dashboard.upcomingEvents.months.january' | translate }}</div>
+            </div>
+            <div class="event-details">
+              <h6>{{ 'dashboard.upcomingEvents.events.sportsDay' | translate }}</h6>
+              <small>{{ 'dashboard.upcomingEvents.times.fullDay' | translate }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

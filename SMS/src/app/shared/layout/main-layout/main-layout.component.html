@@ -1,0 +1,22 @@
+<div class="app-shell">
+  <app-sidebar 
+    [isOpen]="isSidebarOpen" 
+    [currentUserRole]="currentUserRole"
+    (close)="closeSidebar()">
+  </app-sidebar>
+
+  <div class="main-wrapper">
+    <app-header (toggleSidebar)="toggleSidebar()"></app-header>
+
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Overlay for mobile -->
+  <div 
+    class="sidebar-overlay" 
+    [class.active]="isSidebarOpen"
+    (click)="closeSidebar()">
+  </div>
+</div>

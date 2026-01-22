@@ -1,0 +1,36 @@
+<div class="photo-upload-container">
+  <div class="photo-preview" (click)="onEditClick()">
+    @if (previewUrl()) {
+      <img [src]="previewUrl()!" alt="Student Photo" class="photo-image" />
+    } @else {
+      <div class="photo-placeholder">
+        <i class="bi bi-person-circle"></i>
+        <span>{{ 'students.photoUpload.clickToUpload' | translate }}</span>
+      </div>
+    }
+    @if (!uploading()) {
+      <div class="photo-overlay">
+        <i class="bi bi-pencil"></i>
+      </div>
+    } @else {
+      <div class="photo-overlay uploading">
+        <div class="spinner-border spinner-border-sm text-white" role="status">
+          <span class="visually-hidden">{{ 'students.photoUpload.uploading' | translate }}</span>
+        </div>
+      </div>
+    }
+  </div>
+  @if (previewUrl()) {
+    <button type="button" class="btn btn-sm btn-danger mt-2 w-100" (click)="onRemove()">
+      <i class="bi bi-trash"></i>
+      {{ 'students.photoUpload.removePhoto' | translate }}
+    </button>
+  }
+  <input
+    #fileInput
+    type="file"
+    accept="image/*"
+    style="display: none"
+    (change)="onFileSelected($event)"
+  />
+</div>

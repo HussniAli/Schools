@@ -1,0 +1,1069 @@
+/**
+ * ========================================
+ * FORMS THEME - DESIGN SYSTEM
+ * ========================================
+ * 
+ * Usage Notes:
+ * 1. Import this file in your main styles.scss: @import 'forms-theme';
+ * 2. Apply theme switching by setting data-theme="dark" on <html> or <body>
+ * 3. Apply direction by setting dir="rtl" or dir="ltr" on <html>
+ * 
+ * Form Structure Example:
+ * <div class="app-card">
+ *   <div class="app-card-header">Form Title</div>
+ *   <div class="app-card-body">
+ *     <div class="app-form-group">
+ *       <label class="app-label required">Field Label</label>
+ *       <input type="text" class="app-control" />
+ *       <small class="app-hint">Helper text</small>
+ *     </div>
+ *   </div>
+ * </div>
+ * 
+ * Validation: Add .is-invalid or .is-valid to .app-control
+ * States: Add [disabled] or [readonly] attributes as needed
+ */
+
+// ========================================
+// CSS VARIABLES - LIGHT MODE (DEFAULT)
+// ========================================
+:root {
+  // Primary Colors
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-light: #eef2ff;
+  --color-secondary: #64748b;
+  --color-secondary-hover: #475569;
+  
+  // Status Colors
+  --color-success: #10b981;
+  --color-success-light: #d1fae5;
+  --color-danger: #ef4444;
+  --color-danger-light: #fee2e2;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  
+  // Neutral Colors
+  --color-text: #1e293b;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+  --color-text-placeholder: #cbd5e1;
+  
+  // Background Colors
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f8fafc;
+  --color-bg-tertiary: #f1f5f9;
+  --color-bg-hover: #f8fafc;
+  
+  // Border Colors
+  --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
+  --color-border-focus: var(--color-primary);
+  
+  // Shadow
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-focus: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  
+  // Spacing
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  
+  // Form Controls
+  --control-height: 42px;
+  --control-padding-x: 12px;
+  --control-padding-y: 10px;
+  --control-font-size: 14px;
+  --control-line-height: 1.5;
+  --control-border-width: 1px;
+  --control-border-radius: 12px;
+  --control-border-radius-sm: 8px;
+  --control-border-radius-lg: 16px;
+  
+  // Transitions
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+}
+
+// ========================================
+// CSS VARIABLES - DARK MODE
+// ========================================
+[data-theme="dark"] {
+  // Primary Colors
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-primary-light: #1e1b4b;
+  
+  // Status Colors
+  --color-success: #34d399;
+  --color-success-light: #064e3b;
+  --color-danger: #f87171;
+  --color-danger-light: #7f1d1d;
+  --color-warning: #fbbf24;
+  --color-warning-light: #78350f;
+  
+  // Neutral Colors
+  --color-text: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-placeholder: #64748b;
+  
+  // Background Colors
+  --color-bg: #0f172a;
+  --color-bg-secondary: #1e293b;
+  --color-bg-tertiary: #334155;
+  --color-bg-hover: #1e293b;
+  
+  // Border Colors
+  --color-border: #334155;
+  --color-border-hover: #475569;
+  --color-border-focus: var(--color-primary);
+  
+  // Shadow
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+// ========================================
+// RTL/LTR SUPPORT BASE
+// ========================================
+// Using CSS logical properties by default for automatic RTL support
+// Only override specific cases where needed
+
+html[dir="rtl"] {
+  .app-label.required::after {
+    margin-inline-start: 4px;
+    margin-inline-end: 0;
+  }
+  
+  .ng-select .ng-arrow-wrapper {
+    padding-inline-start: 0;
+    padding-inline-end: var(--spacing-md);
+  }
+  
+  .ng-select .ng-clear-wrapper {
+    margin-inline-end: var(--spacing-sm);
+    margin-inline-start: 0;
+  }
+}
+
+// ========================================
+// CARD COMPONENTS
+// ========================================
+.app-card {
+  background-color: var(--color-bg);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--control-border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow var(--transition-base);
+  
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.app-card-header {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background-color: var(--color-bg-secondary);
+  border-block-end: var(--control-border-width) solid var(--color-border);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.app-card-body {
+  padding: var(--spacing-xl);
+}
+
+.app-card-footer {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background-color: var(--color-bg-secondary);
+  border-block-start: var(--control-border-width) solid var(--color-border);
+}
+
+// ========================================
+// FORM BASE STRUCTURE
+// ========================================
+.app-form-group {
+  margin-block-end: var(--spacing-xl);
+  
+  &:last-child {
+    margin-block-end: 0;
+  }
+}
+
+.app-label {
+  display: inline-block;
+  margin-block-end: var(--spacing-sm);
+  font-size: var(--control-font-size);
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: var(--control-line-height);
+  
+  // Required star indicator
+  &.required::after {
+    content: "*";
+    color: var(--color-danger);
+    margin-inline-start: 4px;
+    font-weight: 600;
+  }
+}
+
+.app-hint {
+  display: block;
+  margin-block-start: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+// ========================================
+// BASE CONTROL STYLES
+// ========================================
+.app-control,
+input.app-control,
+textarea.app-control,
+select.app-control {
+  width: 100%;
+  height: var(--control-height);
+  padding-block: var(--control-padding-y);
+  padding-inline: var(--control-padding-x);
+  font-size: var(--control-font-size);
+  font-family: inherit;
+  line-height: var(--control-line-height);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--control-border-radius);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  appearance: none;
+  
+  &::placeholder {
+    color: var(--color-text-placeholder);
+  }
+  
+  // Hover state
+  &:hover:not(:disabled):not([readonly]) {
+    border-color: var(--color-border-hover);
+  }
+  
+  // Focus state
+  &:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: var(--shadow-focus);
+  }
+  
+  // Disabled state
+  &:disabled,
+  &[disabled] {
+    background-color: var(--color-bg-tertiary);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  
+  // Readonly state
+  &[readonly] {
+    background-color: var(--color-bg-secondary);
+    cursor: default;
+  }
+}
+
+// ========================================
+// TEXTAREA SPECIFIC
+// ========================================
+textarea.app-control {
+  min-height: calc(var(--control-height) * 2.5);
+  height: auto;
+  resize: vertical;
+  padding-block: var(--control-padding-y);
+}
+
+// ========================================
+// SELECT SPECIFIC
+// ========================================
+select.app-control {
+  padding-inline-end: calc(var(--control-padding-x) * 2.5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%2364748b' d='M4.7 6.3a1 1 0 011.4 0L8 8.2l1.9-1.9a1 1 0 111.4 1.4l-2.6 2.6a1 1 0 01-1.4 0L4.7 7.7a1 1 0 010-1.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--control-padding-x) center;
+  background-size: 16px;
+  
+  html[dir="rtl"] & {
+    background-position: left var(--control-padding-x) center;
+    padding-inline-start: calc(var(--control-padding-x) * 2.5);
+    padding-inline-end: var(--control-padding-x);
+  }
+}
+
+// ========================================
+// DATE/TIME INPUT STYLING
+// ========================================
+input[type="date"].app-control,
+input[type="time"].app-control,
+input[type="datetime-local"].app-control,
+input[type="month"].app-control,
+input[type="week"].app-control {
+  padding-inline-end: calc(var(--control-padding-x) * 2.5);
+  position: relative;
+  
+  // Calendar/clock icon alignment
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+    margin-inline-start: var(--spacing-xs);
+    width: 20px;
+    height: 20px;
+    
+    &:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+  
+  // Dark mode icon
+  [data-theme="dark"] &::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+  
+  // Enhanced focus state for date inputs
+  &:focus {
+    &::-webkit-calendar-picker-indicator {
+      opacity: 1;
+    }
+  }
+}
+
+// Date input wrapper with icon (optional enhancement)
+.app-date-input-wrapper {
+  position: relative;
+  
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    padding-inline-end: calc(var(--control-padding-x) * 3);
+  }
+  
+  &::after {
+    content: "\F1EC"; // Bootstrap icon calendar
+    font-family: "bootstrap-icons";
+    position: absolute;
+    inset-inline-end: var(--control-padding-x);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+    font-size: 18px;
+  }
+}
+
+// ========================================
+// NG-SELECT STYLING
+// ========================================
+.ng-select {
+  position: relative;
+  
+  // Container
+  .ng-select-container {
+    min-height: var(--control-height);
+    padding-block: 0;
+    padding-inline: 0;
+    background-color: var(--color-bg);
+    border: var(--control-border-width) solid var(--color-border);
+    border-radius: var(--control-border-radius);
+    color: var(--color-text);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    
+    &:hover {
+      border-color: var(--color-border-hover);
+    }
+  }
+  
+  // Focused state
+  &.ng-select-focused {
+    .ng-select-container {
+      border-color: var(--color-border-focus);
+      box-shadow: var(--shadow-focus);
+    }
+  }
+  
+  // Opened state
+  &.ng-select-opened {
+    .ng-select-container {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    
+    .ng-arrow-wrapper .ng-arrow {
+      transform: rotate(180deg);
+    }
+  }
+  
+  // Disabled state
+  &.ng-select-disabled {
+    .ng-select-container {
+      background-color: var(--color-bg-tertiary);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+  
+  // Value container
+  .ng-value-container {
+    padding-inline-start: var(--control-padding-x);
+    padding-inline-end: var(--control-padding-x);
+    padding-block: calc((var(--control-height) - var(--control-font-size) * var(--control-line-height)) / 2);
+    
+    .ng-input {
+      top: 0;
+      padding-block: 0;
+      padding-inline: 0;
+      
+      input {
+        font-size: var(--control-font-size);
+        color: var(--color-text);
+        
+        &::placeholder {
+          color: var(--color-text-placeholder);
+        }
+      }
+    }
+  }
+  
+  // Placeholder
+  .ng-placeholder {
+    color: var(--color-text-placeholder);
+    font-size: var(--control-font-size);
+  }
+  
+  // Single value
+  .ng-value {
+    color: var(--color-text);
+    font-size: var(--control-font-size);
+    line-height: var(--control-line-height);
+  }
+  
+  // Multi-select tags
+  &.ng-select-multiple {
+    .ng-value-container {
+      padding-block: var(--spacing-xs);
+      
+      .ng-value {
+        display: inline-flex;
+        align-items: center;
+        margin-inline-end: var(--spacing-xs);
+        margin-block-end: var(--spacing-xs);
+        padding-block: var(--spacing-xs);
+        padding-inline: var(--spacing-sm);
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+        border-radius: var(--control-border-radius-sm);
+        font-size: 13px;
+        font-weight: 500;
+        
+        .ng-value-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          margin-inline-start: var(--spacing-xs);
+          padding: 2px;
+          cursor: pointer;
+          border-radius: 50%;
+          transition: background-color var(--transition-fast);
+          
+          &:hover {
+            background-color: var(--color-primary);
+            color: white;
+          }
+          
+          &.left {
+            margin-inline-start: 0;
+            margin-inline-end: var(--spacing-xs);
+          }
+        }
+      }
+    }
+  }
+  
+  // Arrow wrapper
+  .ng-arrow-wrapper {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--control-padding-x);
+    padding-inline-start: 0;
+    width: auto;
+    
+    .ng-arrow {
+      border-color: var(--color-text-secondary) transparent transparent;
+      border-style: solid;
+      border-width: 5px 5px 2.5px;
+      transition: transform var(--transition-fast);
+    }
+  }
+  
+  // Clear button
+  .ng-clear-wrapper {
+    display: flex;
+    align-items: center;
+    margin-inline-end: var(--spacing-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+    
+    &:hover {
+      color: var(--color-danger);
+    }
+  }
+  
+  // Spinner
+  .ng-spinner-zone {
+    padding-inline-end: var(--control-padding-x);
+  }
+}
+
+// NG-SELECT DROPDOWN PANEL
+.ng-dropdown-panel {
+  background-color: var(--color-bg);
+  border: var(--control-border-width) solid var(--color-border);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--control-border-radius);
+  border-end-end-radius: var(--control-border-radius);
+  box-shadow: var(--shadow-lg);
+  margin-block-start: -1px;
+  
+  &.ng-select-bottom {
+    border-block-start: none;
+  }
+  
+  &.ng-select-top {
+    border-block-end: none;
+    border-start-start-radius: var(--control-border-radius);
+    border-start-end-radius: var(--control-border-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .ng-dropdown-panel-items {
+    max-height: 240px;
+    
+    .ng-optgroup {
+      padding-block: var(--spacing-sm);
+      padding-inline: var(--control-padding-x);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+    
+    .ng-option {
+      padding-block: var(--spacing-md);
+      padding-inline: var(--control-padding-x);
+      font-size: var(--control-font-size);
+      color: var(--color-text);
+      background-color: var(--color-bg);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+      cursor: pointer;
+      
+      &.ng-option-marked {
+        background-color: var(--color-bg-hover);
+      }
+      
+      &.ng-option-selected {
+        background-color: var(--color-primary-light);
+        color: var(--color-primary);
+        font-weight: 500;
+        
+        &.ng-option-marked {
+          background-color: var(--color-primary-light);
+        }
+      }
+      
+      &.ng-option-disabled {
+        color: var(--color-text-muted);
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      
+      &.ng-option-child {
+        padding-inline-start: calc(var(--control-padding-x) * 2);
+      }
+    }
+  }
+}
+
+// ========================================
+// VALIDATION STATES
+// ========================================
+.app-control.is-invalid,
+.ng-select.is-invalid .ng-select-container {
+  border-color: var(--color-danger);
+  
+  &:focus {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px var(--color-danger-light);
+  }
+}
+
+.app-control.is-valid,
+.ng-select.is-valid .ng-select-container {
+  border-color: var(--color-success);
+  
+  &:focus {
+    border-color: var(--color-success);
+    box-shadow: 0 0 0 3px var(--color-success-light);
+  }
+}
+
+// Validation feedback messages
+.invalid-feedback,
+.app-error {
+  display: block;
+  margin-block-start: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--color-danger);
+  line-height: 1.4;
+}
+
+.valid-feedback,
+.app-success {
+  display: block;
+  margin-block-start: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--color-success);
+  line-height: 1.4;
+}
+
+// Angular form validation classes integration
+.ng-touched.ng-invalid {
+  .app-control,
+  &.app-control {
+    border-color: var(--color-danger);
+    
+    &:focus {
+      border-color: var(--color-danger);
+      box-shadow: 0 0 0 3px var(--color-danger-light);
+    }
+  }
+  
+  &.ng-select .ng-select-container {
+    border-color: var(--color-danger);
+    
+    &:focus {
+      border-color: var(--color-danger);
+      box-shadow: 0 0 0 3px var(--color-danger-light);
+    }
+  }
+}
+
+.ng-touched.ng-valid.ng-dirty {
+  .app-control,
+  &.app-control {
+    border-color: var(--color-success);
+  }
+}
+
+// ========================================
+// INPUT GROUPS & ADDONS
+// ========================================
+.app-input-group {
+  display: flex;
+  width: 100%;
+  
+  .app-control {
+    flex: 1;
+    
+    &:not(:first-child) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+    
+    &:not(:last-child) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+}
+
+.app-input-addon {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--spacing-md);
+  font-size: var(--control-font-size);
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-secondary);
+  border: var(--control-border-width) solid var(--color-border);
+  white-space: nowrap;
+  
+  &:first-child {
+    border-start-start-radius: var(--control-border-radius);
+    border-end-start-radius: var(--control-border-radius);
+    border-inline-end: none;
+  }
+  
+  &:last-child {
+    border-start-end-radius: var(--control-border-radius);
+    border-end-end-radius: var(--control-border-radius);
+    border-inline-start: none;
+  }
+}
+
+// ========================================
+// CHECKBOX & RADIO CONTROLS
+// ========================================
+.app-check-input {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: var(--spacing-sm);
+  vertical-align: middle;
+  cursor: pointer;
+  border: var(--control-border-width) solid var(--color-border);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  appearance: none;
+  flex-shrink: 0;
+  
+  &[type="checkbox"] {
+    border-radius: 4px;
+  }
+  
+  &[type="radio"] {
+    border-radius: 50%;
+  }
+  
+  &:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 70%;
+  }
+  
+  &[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E");
+  }
+  
+  &[type="radio"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%23fff'/%3E%3C/svg%3E");
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.app-check-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--control-font-size);
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+// ========================================
+// BUTTON STYLING (for forms)
+// ========================================
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height);
+  padding-inline: var(--spacing-xl);
+  font-size: var(--control-font-size);
+  font-weight: 500;
+  font-family: inherit;
+  line-height: var(--control-line-height);
+  text-align: center;
+  white-space: nowrap;
+  border: var(--control-border-width) solid transparent;
+  border-radius: var(--control-border-radius);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+  outline: none;
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.app-btn-primary {
+  color: white;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+  }
+  
+  &:focus {
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+.app-btn-secondary {
+  color: var(--color-text);
+  background-color: var(--color-bg-secondary);
+  border-color: var(--color-border);
+  
+  &:hover:not(:disabled) {
+    background-color: var(--color-bg-tertiary);
+    border-color: var(--color-border-hover);
+  }
+  
+  &:focus {
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+.app-btn-danger {
+  color: white;
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  
+  &:hover:not(:disabled) {
+    background-color: #dc2626;
+    border-color: #dc2626;
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 3px var(--color-danger-light);
+  }
+}
+
+// ========================================
+// FORM LAYOUTS
+// ========================================
+.app-form-row {
+  display: flex;
+  gap: var(--spacing-lg);
+  margin-block-end: var(--spacing-xl);
+  
+  .app-form-group {
+    flex: 1;
+    margin-block-end: 0;
+  }
+}
+
+.app-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-block-end: var(--spacing-xl);
+  
+  .app-form-group {
+    margin-block-end: 0;
+  }
+}
+
+// ========================================
+// UTILITY CLASSES
+// ========================================
+.app-control-sm {
+  height: 36px;
+  font-size: 13px;
+  padding-block: 8px;
+  padding-inline: 10px;
+  border-radius: var(--control-border-radius-sm);
+}
+
+.app-control-lg {
+  height: 48px;
+  font-size: 16px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: var(--control-border-radius-lg);
+}
+
+.app-text-muted {
+  color: var(--color-text-muted);
+}
+
+.app-text-danger {
+  color: var(--color-danger);
+}
+
+.app-text-success {
+  color: var(--color-success);
+}
+
+.app-text-warning {
+  color: var(--color-warning);
+}
+
+// ========================================
+// RESPONSIVE BEHAVIOR (MOBILE)
+// ========================================
+@media (max-width: 768px) {
+  .app-card-header,
+  .app-card-body,
+  .app-card-footer {
+    padding-inline: var(--spacing-lg);
+  }
+  
+  .app-form-row {
+    flex-direction: column;
+    gap: 0;
+    
+    .app-form-group {
+      margin-block-end: var(--spacing-xl);
+      
+      &:last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+  
+  .app-form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .app-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --control-height: 40px;
+    --control-font-size: 16px; // Prevents zoom on iOS
+    --control-border-radius: 10px;
+  }
+  
+  .app-card-header,
+  .app-card-body,
+  .app-card-footer {
+    padding-inline: var(--spacing-md);
+    padding-block: var(--spacing-lg);
+  }
+  
+  .app-form-group {
+    margin-block-end: var(--spacing-lg);
+  }
+}
+
+// ========================================
+// DATEPICKER INTEGRATION (Bootstrap/ngx-bootstrap)
+// ========================================
+.app-datepicker-container {
+  position: relative;
+  
+  .app-datepicker-toggle {
+    position: absolute;
+    inset-inline-end: var(--control-padding-x);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+    pointer-events: none;
+    
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+  
+  input.app-control {
+    padding-inline-end: calc(var(--control-padding-x) * 3);
+  }
+}
+
+// Custom datepicker dropdown styling
+.bs-datepicker,
+.theme-default {
+  background-color: var(--color-bg);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--control-border-radius);
+  box-shadow: var(--shadow-lg);
+  
+  .bs-datepicker-head {
+    background-color: var(--color-primary);
+  }
+  
+  .bs-datepicker-body {
+    padding: var(--spacing-md);
+    
+    table td {
+      color: var(--color-text);
+      
+      &.week span {
+        color: var(--color-text-muted);
+      }
+      
+      span.selected,
+      &.selected span {
+        background-color: var(--color-primary);
+        color: white;
+      }
+      
+      &.is-highlighted:not(.selected) span {
+        background-color: var(--color-bg-hover);
+      }
+    }
+  }
+}
+
+// ========================================
+// LOADING & SKELETON STATES
+// ========================================
+.app-control-loading {
+  position: relative;
+  pointer-events: none;
+  
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--control-padding-x);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: app-spin 0.6s linear infinite;
+  }
+}
+
+@keyframes app-spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+// ========================================
+// PRINT STYLES
+// ========================================
+@media print {
+  .app-card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  
+  .app-control,
+  .ng-select-container {
+    border: 1px solid #000 !important;
+  }
+}

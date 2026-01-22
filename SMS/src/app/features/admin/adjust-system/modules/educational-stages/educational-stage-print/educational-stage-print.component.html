@@ -1,0 +1,117 @@
+<div class="print-container" [dir]="getCurrentLanguage() === 'ar' ? 'rtl' : 'ltr'">
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'educationalStages.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (!loading() && stage()) {
+    <div class="print-content">
+      <!-- Header -->
+      <div class="print-header">
+        <h1>{{ 'adjustSystem.modules.documents' | translate }}</h1>
+        <div class="print-meta">
+          <p><strong>{{ 'educationalStages.academicYear' | translate }}:</strong> {{ stage()!.academicYearName }}</p>
+          <p><strong>{{ 'educationalStages.nameAr' | translate }}:</strong> {{ stage()!.nameAr }}</p>
+          @if (stage()!.nameEn) {
+            <p><strong>{{ 'educationalStages.nameEn' | translate }}:</strong> {{ stage()!.nameEn }}</p>
+          }
+          <p><strong>{{ 'educationalStages.stageOrder' | translate }}:</strong> {{ stage()!.stageOrder }}</p>
+        </div>
+      </div>
+
+      <!-- Basic Information -->
+      <div class="print-section">
+        <h2>{{ 'educationalStages.basicInfo' | translate }}</h2>
+        <div class="row">
+          <div class="col-6">
+            <p><strong>{{ 'educationalStages.dayStart' | translate }}:</strong> {{ formatTime(stage()!.dayStart) }}</p>
+            <p><strong>{{ 'educationalStages.dayEnd' | translate }}:</strong> {{ formatTime(stage()!.dayEnd) }}</p>
+          </div>
+          <div class="col-6">
+            <p><strong>{{ 'educationalStages.periodCount' | translate }}:</strong> {{ stage()!.periodCount }}</p>
+            <p><strong>{{ 'educationalStages.periodDuration' | translate }}:</strong> {{ stage()!.periodDurationMinutes }} {{ 'educationalStages.minutes' | translate }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Working Days -->
+      <div class="print-section">
+        <h2>{{ 'educationalStages.workingDays' | translate }}</h2>
+        <p>
+          @for (day of stage()!.workingDays; track day.id) {
+            {{ getDayName(day.dayOfWeek) | translate }}
+            @if (!$last) {<span>, </span>}
+          }
+        </p>
+      </div>
+
+      <!-- Breaks -->
+      @if (stage()!.breaks.length > 0) {
+        <div class="print-section">
+          <h2>{{ 'educationalStages.breaks' | translate }}</h2>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>{{ 'educationalStages.breakNo' | translate }}</th>
+                <th>{{ 'educationalStages.breakStart' | translate }}</th>
+                <th>{{ 'educationalStages.breakEnd' | translate }}</th>
+                <th>{{ 'educationalStages.duration' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (breakItem of stage()!.breaks; track breakItem.id) {
+                <tr>
+                  <td>{{ breakItem.breakNo }}</td>
+                  <td>{{ formatTime(breakItem.startTime) }}</td>
+                  <td>{{ formatTime(breakItem.endTime) }}</td>
+                  <td>{{ breakItem.durationMinutes }} {{ 'educationalStages.minutes' | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- Timetable -->
+      <div class="print-section">
+        <h2>{{ 'educationalStages.timetable' | translate }}</h2>
+        <table class="table table-bordered timetable-table">
+          <thead>
+            <tr>
+              <th>{{ 'educationalStages.day' | translate }}</th>
+              @for (period of [].constructor(stage()!.periodCount); track $index) {
+                <th class="text-center">{{ 'educationalStages.period' | translate }} {{ $index + 1 }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (daySchedule of stage()!.workingDays; track daySchedule.id) {
+              <tr>
+                <td><strong>{{ getDayName(daySchedule.dayOfWeek) | translate }}</strong></td>
+                @for (period of getTimetableForDay(daySchedule.dayOfWeek); track period.id) {
+                  <td class="text-center">
+                    {{ formatTime(period.fromTime) }} - {{ formatTime(period.toTime) }}
+                  </td>
+                }
+                @if (getTimetableForDay(daySchedule.dayOfWeek).length < stage()!.periodCount) {
+                  @for (empty of [].constructor(stage()!.periodCount - getTimetableForDay(daySchedule.dayOfWeek).length); track $index) {
+                    <td class="text-center">-</td>
+                  }
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

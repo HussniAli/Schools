@@ -1,0 +1,15 @@
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-0">
+    @for (crumb of breadcrumbs; track crumb.route; let last = $last) {
+      <li class="breadcrumb-item" [class.active]="last" [attr.aria-current]="last ? 'page' : null">
+        <a [routerLink]="crumb.route" [class.active-link]="last" (click)="onBreadcrumbClick(crumb.route, $event)" [attr.href]="crumb.route">
+          @if (crumb.translationKey) {
+            {{ crumb.translationKey | translate }}
+          } @else {
+            {{ crumb.label }}
+          }
+        </a>
+      </li>
+    }
+  </ol>
+</nav>

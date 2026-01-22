@@ -1,0 +1,240 @@
+<div class="content-container max-width">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-calendar-week"></i>
+      {{ 'adjustSystem.modules.schedule' | translate }}
+    </h1>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="content-card mb-4">
+    <div class="card-body">
+      <form [formGroup]="filterForm" (ngSubmit)="onSearch()">
+        <div class="row g-3">
+          <!-- Academic Year Filter -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'educationalStages.academicYear' | translate }}</label>
+            <ng-select
+              formControlName="academicYearId"
+              [items]="academicYears()"
+              bindValue="id"
+              bindLabel="name"
+              [placeholder]="'schedule.selectAcademicYear' | translate"
+              [clearable]="false"
+              (change)="onAcademicYearChange()"
+            >
+            </ng-select>
+          </div>
+
+          <!-- Semester Filter -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'schedule.semester' | translate }}</label>
+            <ng-select
+              formControlName="semesterId"
+              [items]="semesters()"
+              bindValue="id"
+              bindLabel="name"
+              [placeholder]="'schedule.selectSemester' | translate"
+              [clearable]="false"
+            >
+            </ng-select>
+          </div>
+
+          <!-- Stage Filter -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'schedule.stage' | translate }}</label>
+            <ng-select
+              formControlName="stageId"
+              [items]="stages()"
+              bindValue="id"
+              bindLabel="name"
+              [placeholder]="'schedule.selectStage' | translate"
+              [clearable]="false"
+              (change)="onStageChange()"
+            >
+            </ng-select>
+          </div>
+
+          <!-- Grade Filter -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'educationalStages.grade' | translate }}</label>
+            <ng-select
+              formControlName="gradeId"
+              [items]="grades()"
+              bindValue="id"
+              bindLabel="name"
+              [placeholder]="'schedule.selectGrade' | translate"
+              [clearable]="false"
+              (change)="onGradeChange()"
+            >
+            </ng-select>
+          </div>
+
+          <!-- Section Filter -->
+          <div class="col-md-2">
+            <label class="form-label">{{ 'schedule.section' | translate }}</label>
+            <ng-select
+              formControlName="sectionId"
+              [items]="sections()"
+              bindValue="id"
+              bindLabel="name"
+              [placeholder]="'schedule.selectSection' | translate"
+              [clearable]="false"
+            >
+            </ng-select>
+          </div>
+
+          <!-- Search Button -->
+          <div class="col-md-2 d-flex align-items-end">
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+              [disabled]="loading()"
+            >
+              <i class="bi bi-search"></i>
+              {{ 'common.search' | translate }}
+            </button>
+          </div>
+
+          <!-- Clear Button -->
+          <div class="col-md-2 d-flex align-items-end">
+            <button
+              type="button"
+              class="btn btn-outline-secondary w-100"
+              (click)="onClear()"
+            >
+              <i class="bi bi-x-circle"></i>
+              {{ 'common.clear' | translate }}
+            </button>
+          </div>
+
+          <!-- Save Button -->
+          <div class="col-md-2 d-flex align-items-end">
+            <button
+              type="button"
+              class="btn btn-success w-100"
+              (click)="onSaveAll()"
+              [disabled]="loading() || !schedule()"
+            >
+              <i class="bi bi-save"></i>
+              {{ 'common.save' | translate }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="content-card">
+      <div class="card-body text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+        </div>
+        <p class="mt-3">{{ 'schedule.loadingSchedule' | translate }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- Schedule Display -->
+  @if (!loading() && schedule()) {
+    <div class="content-card">
+      <div class="card-body">
+        @if (schedule()!.scheduleDays && schedule()!.scheduleDays.length > 0) {
+          <div class="table-responsive">
+            <table class="table table-bordered schedule-table">
+              <thead class="table-light">
+                <tr>
+                  <th class="day-column">{{ 'schedule.day' | translate }}</th>
+                  @for (periodNo of getPeriodHeaders(); track periodNo) {
+                    <th class="text-center">{{ 'schedule.period' | translate }} {{ periodNo }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (dayRow of getScheduleGrid(); track dayRow.day) {
+                  <tr>
+                    <td class="day-cell fw-bold">{{ dayRow.day }}</td>
+                    @for (period of dayRow.periods; track $index) {
+                      <td class="period-cell">
+                        @if (period) {
+                          @if (getPeriodFormGroup(period.id)) {
+                            <div class="period-content" [formGroup]="getPeriodFormGroup(period.id)!">
+                              @if (period.fromTime && period.toTime) {
+                                <div class="period-time">
+                                  {{ formatTime(period.toTime) }} - {{ formatTime(period.fromTime) }}
+                                </div>
+                              }
+                              
+                              <!-- Course Dropdown -->
+                              <div class="period-dropdown">
+                                <ng-select
+                                  [items]="courses()"
+                                  bindValue="id"
+                                  bindLabel="bookName"
+                                  [placeholder]="'schedule.selectCourse' | translate"
+                                  [clearable]="true"
+                                  [searchable]="true"
+                                  formControlName="courseId"
+                                  class="schedule-ng-select"
+                                >
+                                </ng-select>
+                              </div>
+                              
+                              <!-- Teacher Dropdown -->
+                              <div class="period-dropdown">
+                                <ng-select
+                                  [items]="teachers()"
+                                  bindValue="id"
+                                  bindLabel="fullName"
+                                  [placeholder]="'schedule.selectTeacher' | translate"
+                                  [clearable]="true"
+                                  [searchable]="true"
+                                  formControlName="teacherId"
+                                  class="schedule-ng-select"
+                                >
+                                </ng-select>
+                              </div>
+                              
+                              @if (period.sectionName) {
+                                <div class="period-section">{{ period.sectionName }}</div>
+                              }
+                            </div>
+                          } @else {
+                            <span class="text-muted">-</span>
+                          }
+                        } @else {
+                          <span class="text-muted">-</span>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="text-center py-5">
+            <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+            <h5 class="mt-3">{{ 'schedule.noScheduleFound' | translate }}</h5>
+            <p class="text-muted">{{ 'schedule.noScheduleDescription' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Initial State -->
+  @if (!loading() && !schedule()) {
+    <div class="content-card">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-calendar-week text-muted" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">{{ 'adjustSystem.modules.schedule' | translate }}</h5>
+        <p class="text-muted">{{ 'schedule.selectFiltersToSearch' | translate }}</p>
+      </div>
+    </div>
+  }
+</div>
+

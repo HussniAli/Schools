@@ -1,0 +1,182 @@
+<div class="section-form">
+  <!-- Form Header -->
+  <div class="form-header mb-3">
+    <h5 class="mb-0">
+      <i class="bi bi-layers"></i>
+      @if (mode === 'edit') {
+        {{ 'gradesAndSections.sectionForm.editTitle' | translate }}
+      } @else {
+        {{ 'gradesAndSections.sectionForm.addTitle' | translate }}
+      }
+    </h5>
+  </div>
+
+  <form [formGroup]="sectionForm" (ngSubmit)="onSubmit()">
+    <!-- Grade (Read-only) -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.grade' | translate }}
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="gradeId"
+          disabled
+          readonly>
+      </div>
+    </div>
+
+    <!-- Name Arabic -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.nameAr' | translate }}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('nameAr')"
+          formControlName="nameAr"
+          [placeholder]="'gradesAndSections.sectionForm.nameArPlaceholder' | translate">
+        @if (isFieldInvalid('nameAr')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('nameAr') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Name English -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.nameEn' | translate }}
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('nameEn')"
+          formControlName="nameEn"
+          [placeholder]="'gradesAndSections.sectionForm.nameEnPlaceholder' | translate">
+        @if (isFieldInvalid('nameEn')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('nameEn') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Building Name -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.buildingName' | translate }}
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('buildingName')"
+          formControlName="buildingName"
+          [placeholder]="'gradesAndSections.sectionForm.buildingNamePlaceholder' | translate">
+        @if (isFieldInvalid('buildingName')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('buildingName') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Floor Number -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.floorNumber' | translate }}
+        </label>
+        <input
+          type="number"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('floorNumber')"
+          formControlName="floorNumber"
+          min="0">
+        @if (isFieldInvalid('floorNumber')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('floorNumber') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Capacity -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'gradesAndSections.sectionForm.capacity' | translate }}
+        </label>
+        <input
+          type="number"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('capacity')"
+          formControlName="capacity"
+          min="0">
+        @if (isFieldInvalid('capacity')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('capacity') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Is Active -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="sectionIsActive"
+            formControlName="isActive">
+          <label class="form-check-label" for="sectionIsActive">
+            {{ 'gradesAndSections.sectionForm.isActive' | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving() || sectionForm.invalid">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        }
+        <i class="bi bi-check-circle"></i>
+        {{ 'common.save' | translate }}
+      </button>
+      @if (mode === 'edit') {
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="deleting()"
+          (click)="onDelete()">
+          @if (deleting()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+          }
+          <i class="bi bi-trash"></i>
+          {{ 'common.delete' | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="saving()"
+        (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+</div>

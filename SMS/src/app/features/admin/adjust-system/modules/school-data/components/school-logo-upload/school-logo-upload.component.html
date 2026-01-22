@@ -1,0 +1,36 @@
+<div class="logo-upload-container">
+  <div class="logo-preview" (click)="onEditClick()">
+    @if (previewUrl()) {
+      <img [src]="previewUrl()!" alt="School Logo" class="logo-image" />
+    } @else {
+      <div class="logo-placeholder">
+        <i class="bi bi-building"></i>
+        <span>{{ 'schoolData.logo.clickToUpload' | translate }}</span>
+      </div>
+    }
+    @if (!uploading()) {
+      <div class="logo-overlay">
+        <i class="bi bi-pencil"></i>
+      </div>
+    } @else {
+      <div class="logo-overlay uploading">
+        <div class="spinner-border spinner-border-sm text-white" role="status">
+          <span class="visually-hidden">{{ 'common.loading' | translate }}...</span>
+        </div>
+      </div>
+    }
+  </div>
+  @if (previewUrl()) {
+    <button type="button" class="btn btn-sm btn-danger mt-2 w-100" (click)="onRemove()">
+      <i class="bi bi-trash"></i>
+      {{ 'schoolData.logo.remove' | translate }}
+    </button>
+  }
+  <input
+    #fileInput
+    type="file"
+    accept="image/*"
+    style="display: none"
+    (change)="onFileSelected($event)"
+  />
+</div>

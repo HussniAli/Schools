@@ -1,0 +1,449 @@
+<div class="content-container max-width">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-layers-fill"></i>
+      @if (isEditMode()) {
+        {{ 'educationalStages.editTitle' | translate }}
+      } @else {
+        {{ 'educationalStages.addTitle' | translate }}
+      }
+    </h1>
+    <div class="page-actions">
+      @if (isEditMode() && stageId()) {
+        <button type="button" class="btn btn-outline-danger" (click)="onExportPdf()">
+          <i class="bi bi-file-pdf"></i>
+          PDF
+        </button>
+        <button type="button" class="btn btn-outline-success" (click)="onExportExcel()">
+          <i class="bi bi-file-excel"></i>
+          Excel
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="onPrint()">
+          <i class="bi bi-printer"></i>
+          {{ 'common.print' | translate }}
+        </button>
+      }
+      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'educationalStages.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Form -->
+  @if (!loading()) {
+    <form [formGroup]="stageForm" (ngSubmit)="onSubmit()">
+      <!-- Basic Information -->
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'educationalStages.basicInfo' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <!-- Academic Year -->
+            <div class="col-md-4">
+              <label class="form-label">
+                {{ 'educationalStages.academicYear' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('academicYearId')"
+                formControlName="academicYearId"
+              >
+                <option [value]="null">{{ 'educationalStages.selectAcademicYear' | translate }}</option>
+                @for (year of academicYears(); track year.id) {
+                  <option [value]="year.id">{{ year.name }}</option>
+                }
+              </select>
+              @if (getFieldError('academicYearId')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('academicYearId') }}
+                </div>
+              }
+            </div>
+
+            <!-- Name Arabic -->
+            <div class="col-md-4">
+              <label class="form-label">
+                {{ 'educationalStages.nameAr' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('nameAr')"
+                formControlName="nameAr"
+                [placeholder]="'educationalStages.nameArPlaceholder' | translate"
+              />
+              @if (getFieldError('nameAr')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('nameAr') }}
+                </div>
+              }
+            </div>
+
+            <!-- Name English -->
+            <div class="col-md-4">
+              <label class="form-label">{{ 'educationalStages.nameEn' | translate }}</label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('nameEn')"
+                formControlName="nameEn"
+                [placeholder]="'educationalStages.nameEnPlaceholder' | translate"
+              />
+              @if (getFieldError('nameEn')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('nameEn') }}
+                </div>
+              }
+            </div>
+
+            <!-- Stage Order -->
+            <div class="col-md-4">
+              <label class="form-label">
+                {{ 'educationalStages.stageOrder' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('stageOrder')"
+                formControlName="stageOrder"
+                min="1"
+              />
+              @if (getFieldError('stageOrder')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('stageOrder') }}
+                </div>
+              }
+            </div>
+
+            <!-- Day Start -->
+            <div class="col-md-4">
+              <label class="form-label">
+                {{ 'educationalStages.dayStart' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="time"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('dayStart')"
+                formControlName="dayStart"
+              />
+              @if (getFieldError('dayStart')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('dayStart') }}
+                </div>
+              }
+            </div>
+
+            <!-- Day End -->
+            <div class="col-md-4">
+              <label class="form-label">
+                {{ 'educationalStages.dayEnd' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="time"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('dayEnd')"
+                formControlName="dayEnd"
+              />
+              @if (getFieldError('dayEnd')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('dayEnd') }}
+                </div>
+              }
+            </div>
+
+            <!-- Is Active -->
+            <div class="col-md-12">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="isActive"
+                  id="isActive"
+                />
+                <label class="form-check-label" for="isActive">
+                  {{ 'educationalStages.isActive' | translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Period Configuration -->
+      <div class="content-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">{{ 'educationalStages.periodConfig' | translate }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <!-- Period Count -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'educationalStages.periodCount' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('periodCount')"
+                formControlName="periodCount"
+              >
+                @for (count of [1,2,3,4,5,6,7,8,9,10,11,12]; track count) {
+                  <option [value]="count">{{ count }}</option>
+                }
+              </select>
+              @if (getFieldError('periodCount')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('periodCount') }}
+                </div>
+              }
+            </div>
+
+            <!-- Period Duration -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'educationalStages.periodDuration' | translate }} ({{ 'educationalStages.minutes' | translate }})
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('periodDurationMinutes')"
+                formControlName="periodDurationMinutes"
+                min="10"
+                max="120"
+              />
+              @if (getFieldError('periodDurationMinutes')) {
+                <div class="invalid-feedback d-block">
+                  {{ getFieldError('periodDurationMinutes') }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breaks -->
+      <div class="content-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ 'educationalStages.breaks' | translate }}</h5>
+          <select
+            class="form-select form-select-sm"
+            style="width: auto;"
+            [value]="getBreakCount()"
+            (change)="onBreakCountChange(+$any($event.target).value)"
+          >
+            @for (count of breakCountOptions; track count) {
+              <option [value]="count">{{ count }}</option>
+            }
+          </select>
+        </div>
+        <div class="card-body">
+          @if (breaksFormArray.length === 0) {
+            <p class="text-muted mb-0">{{ 'educationalStages.noBreaks' | translate }}</p>
+          } @else {
+            <div formArrayName="breaks" class="row g-3">
+              @for (breakGroup of breaksFormArray.controls; track $index) {
+                <div [formGroupName]="$index" class="col-md-12">
+                  <div class="card border">
+                    <div class="card-body">
+                      <div class="row g-3 align-items-end">
+                        <div class="col-md-2">
+                          <label class="form-label">{{ 'educationalStages.breakNo' | translate }}</label>
+                          <input
+                            type="number"
+                            class="form-control"
+                            formControlName="breakNo"
+                            readonly
+                          />
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label">
+                            {{ 'educationalStages.breakStart' | translate }}
+                            <span class="text-danger">*</span>
+                          </label>
+                          <input
+                            type="time"
+                            class="form-control"
+                            formControlName="startTime"
+                            (change)="onBreakTimeChange($index)"
+                          />
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label">
+                            {{ 'educationalStages.breakEnd' | translate }}
+                            <span class="text-danger">*</span>
+                          </label>
+                          <input
+                            type="time"
+                            class="form-control"
+                            formControlName="endTime"
+                            (change)="onBreakTimeChange($index)"
+                          />
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label">{{ 'educationalStages.duration' | translate }}</label>
+                          <input
+                            type="number"
+                            class="form-control"
+                            formControlName="durationMinutes"
+                            readonly
+                          />
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label d-block">&nbsp;</label>
+                          <span class="text-muted small">{{ 'educationalStages.minutes' | translate }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Working Days -->
+      <div class="content-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ 'educationalStages.workingDays' | translate }}</h5>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-primary"
+            (click)="selectAllDays()"
+            [title]="'educationalStages.selectAllDays' | translate"
+          >
+            <i class="bi bi-check-all"></i>
+            {{ 'educationalStages.selectAllDays' | translate }}
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="row g-2">
+            @for (day of workingDayOptions; track day.value) {
+              <div class="col-md-2 col-sm-3 col-4 col-6">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="'day-' + day.value"
+                    [checked]="isWorkingDaySelected(day.value)"
+                    (change)="onWorkingDayToggle(day.value, $event)"
+                  />
+                  <label class="form-check-label" [for]="'day-' + day.value">
+                    {{ day.labelKey | translate }}
+                  </label>
+                </div>
+              </div>
+            }
+          </div>
+          @if (isFieldInvalid('workingDays')) {
+            <div class="text-danger small mt-2">
+              {{ 'educationalStages.workingDaysRequired' | translate }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Timetable Preview -->
+      @if (timetableData.length > 0) {
+        <div class="content-card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{{ 'educationalStages.timetable' | translate }}</h5>
+            @if (isEditMode() && stageId()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="onGenerateTimetable()"
+              >
+                <i class="bi bi-arrow-clockwise"></i>
+                {{ 'educationalStages.generateTimetable' | translate }}
+              </button>
+            }
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-sm">
+                <thead>
+                  <tr>
+                    <th>{{ 'educationalStages.day' | translate }}</th>
+                    @for (period of [].constructor(stageForm.get('periodCount')?.value || 0); track $index) {
+                      <th class="text-center">{{ 'educationalStages.period' | translate }} {{ $index + 1 }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (daySchedule of timetableData; track daySchedule.dayOfWeek) {
+                    <tr>
+                      <td>
+                        @for (day of workingDayOptions; track day.value) {
+                          @if (day.value === daySchedule.dayOfWeek) {
+                            {{ day.labelKey | translate }}
+                          }
+                        }
+                      </td>
+                      @for (period of daySchedule.periods; track period.periodNo) {
+                        <td class="text-center">
+                          <small>{{ period.fromTime }} - {{ period.toTime }}</small>
+                        </td>
+                      }
+                      @if (daySchedule.periods.length < (stageForm.get('periodCount')?.value || 0)) {
+                        @for (empty of [].constructor((stageForm.get('periodCount')?.value || 0) - daySchedule.periods.length); track $index) {
+                          <td class="text-center text-muted">
+                            <small>-</small>
+                          </td>
+                        }
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Form Actions -->
+      <div class="content-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="saving()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving() || stageForm.invalid">
+              @if (saving()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+              }
+              {{ 'common.save' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  }
+</div>

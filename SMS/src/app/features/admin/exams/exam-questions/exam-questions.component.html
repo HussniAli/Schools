@@ -1,0 +1,352 @@
+<div class="exam-questions-container">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="mb-1">{{ 'examQuestions.title' | translate }}</h3>
+        <p class="text-muted mb-0" *ngIf="examQuestions()">
+          {{ examQuestions()?.examTitle }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="goBack()">
+          <i class="bi bi-arrow-left me-2"></i>
+          {{ 'common.back' | translate }}
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-primary"
+          (click)="openAddQuestionsModal()"
+          [disabled]="loading()">
+          <i class="bi bi-plus me-2"></i>
+          {{ 'examQuestions.addQuestions' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="row mb-4" *ngIf="examQuestions()">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">{{ 'examQuestions.totalQuestions' | translate }}</div>
+          <div class="stat-value">{{ questionsCount() }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">{{ 'examQuestions.totalMark' | translate }}</div>
+          <div class="stat-value">{{ totalMark() }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-label">{{ 'examQuestions.averageMark' | translate }}</div>
+          <div class="stat-value">
+            {{ questionsCount() > 0 ? (totalMark() / questionsCount()).toFixed(2) : 0 }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading()" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+      <p class="mt-2">{{ 'common.loading' | translate }}</p>
+    </div>
+
+    <!-- Questions List -->
+    <div *ngIf="!loading() && examQuestions()">
+      <div *ngIf="examQuestions()!.questions.length === 0" class="text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+        <p class="mt-3 text-muted">{{ 'examQuestions.noQuestions' | translate }}</p>
+        <button 
+          type="button" 
+          class="btn btn-primary mt-2"
+          (click)="openAddQuestionsModal()">
+          <i class="bi bi-plus me-2"></i>
+          {{ 'examQuestions.addFirstQuestion' | translate }}
+        </button>
+      </div>
+
+      <div *ngIf="examQuestions()!.questions.length > 0" class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>{{ 'examQuestions.question' | translate }}</th>
+              <th style="width: 120px;">{{ 'examQuestions.type' | translate }}</th>
+              <th style="width: 100px;">{{ 'examQuestions.mark' | translate }}</th>
+              <th style="width: 100px;">{{ 'examQuestions.order' | translate }}</th>
+              <th style="width: 100px;">{{ 'examQuestions.required' | translate }}</th>
+              <th style="width: 150px;">{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let question of examQuestions()!.questions; let i = index">
+              <!-- View Mode -->
+              <ng-container *ngIf="editingQuestion()?.id !== question.id">
+                <td>{{ question.questionOrder }}</td>
+                <td>
+                  <div class="d-flex align-items-start gap-2 mb-1">
+                    <span class="badge" [ngClass]="{
+                      'bg-primary': question.questionType === QuestionType.MCQ,
+                      'bg-info': question.questionType === QuestionType.TrueFalse,
+                      'bg-warning': question.questionType === QuestionType.Essay
+                    }" style="flex-shrink: 0;">
+                      {{ question.questionTypeName }}
+                    </span>
+                    <div class="question-text flex-grow-1">{{ question.questionText }}</div>
+                  </div>
+                  <small class="text-muted">
+                    <i class="bi bi-book me-1"></i>{{ question.lessonNameLocalized || question.lessonName }}
+                  </small>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'bg-primary': question.questionType === QuestionType.MCQ,
+                    'bg-info': question.questionType === QuestionType.TrueFalse,
+                    'bg-warning': question.questionType === QuestionType.Essay
+                  }">
+                    {{ question.questionTypeName }}
+                  </span>
+                </td>
+                <td>{{ question.questionMark }}</td>
+                <td>{{ question.questionOrder }}</td>
+                <td>
+                  <span class="badge" [ngClass]="question.isRequired ? 'bg-success' : 'bg-secondary'">
+                    {{ question.isRequired ? ('common.yes' | translate) : ('common.no' | translate) }}
+                  </span>
+                </td>
+                <td>
+                  <button 
+                    type="button" 
+                    class="btn btn-sm btn-outline-primary me-1"
+                    (click)="startEditQuestion(question)"
+                    [title]="'common.edit' | translate">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="removeQuestion(question)"
+                    [title]="'common.delete' | translate">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </ng-container>
+
+              <!-- Edit Mode -->
+              <ng-container *ngIf="editingQuestion()?.id === question.id">
+                <td>{{ question.questionOrder }}</td>
+                <td>
+                  <div class="d-flex align-items-start gap-2 mb-1">
+                    <span class="badge" [ngClass]="{
+                      'bg-primary': question.questionType === QuestionType.MCQ,
+                      'bg-info': question.questionType === QuestionType.TrueFalse,
+                      'bg-warning': question.questionType === QuestionType.Essay
+                    }" style="flex-shrink: 0;">
+                      {{ question.questionTypeName }}
+                    </span>
+                    <div class="question-text flex-grow-1">{{ question.questionText }}</div>
+                  </div>
+                  <small class="text-muted">
+                    <i class="bi bi-book me-1"></i>{{ question.lessonNameLocalized || question.lessonName }}
+                  </small>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'bg-primary': question.questionType === QuestionType.MCQ,
+                    'bg-info': question.questionType === QuestionType.TrueFalse,
+                    'bg-warning': question.questionType === QuestionType.Essay
+                  }">
+                    {{ question.questionTypeName }}
+                  </span>
+                </td>
+                <td>
+                  <input 
+                    type="number" 
+                    class="form-control form-control-sm"
+                    [(ngModel)]="editingMark"
+                    min="0.01"
+                    step="0.01"
+                    style="width: 80px;">
+                </td>
+                <td>
+                  <input 
+                    type="number" 
+                    class="form-control form-control-sm"
+                    [(ngModel)]="editingOrder"
+                    min="1"
+                    style="width: 80px;">
+                </td>
+                <td>
+                  <div class="form-check form-switch">
+                    <input 
+                      class="form-check-input" 
+                      type="checkbox" 
+                      [(ngModel)]="editingRequired"
+                      id="required-{{ question.id }}">
+                  </div>
+                </td>
+                <td>
+                  <button 
+                    type="button" 
+                    class="btn btn-sm btn-success me-1"
+                    (click)="saveQuestionChanges()"
+                    [disabled]="loading()">
+                    <i class="bi bi-check"></i>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-sm btn-secondary"
+                    (click)="cancelEdit()">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Questions Modal -->
+  <div 
+    class="modal fade" 
+    [class.show]="showAddQuestionsModal()"
+    [style.display]="showAddQuestionsModal() ? 'block' : 'none'"
+    tabindex="-1"
+    role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ 'examQuestions.addQuestions' | translate }}</h5>
+          <button 
+            type="button" 
+            class="btn-close" 
+            (click)="closeAddQuestionsModal()"
+            aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div *ngIf="loadingAvailable()" class="text-center py-3">
+            <div class="spinner-border spinner-border-sm text-primary" role="status">
+              <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+            </div>
+            <p class="mt-2">{{ 'common.loading' | translate }}</p>
+          </div>
+
+          <div *ngIf="!loadingAvailable()">
+            <div *ngIf="availableQuestions().length === 0" class="text-center py-4">
+              <p class="text-muted">{{ 'examQuestions.noAvailableQuestions' | translate }}</p>
+            </div>
+
+            <div *ngIf="availableQuestions().length > 0" class="available-questions-list">
+              <div 
+                class="question-item mb-3 p-3 border rounded"
+                [class.selected]="isQuestionSelected(question.id)"
+                [class.already-added]="question.isAlreadyInExam"
+                *ngFor="let question of availableQuestions()">
+                <div class="form-check" *ngIf="!question.isAlreadyInExam">
+                  <input 
+                    class="form-check-input" 
+                    type="checkbox" 
+                    [id]="'question-' + question.id"
+                    [checked]="isQuestionSelected(question.id)"
+                    (change)="toggleQuestionSelection(question.id)">
+                  <label class="form-check-label w-100" [for]="'question-' + question.id">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                          <span class="badge question-type-badge" [ngClass]="{
+                            'bg-primary': question.questionType === QuestionType.MCQ,
+                            'bg-info': question.questionType === QuestionType.TrueFalse,
+                            'bg-warning': question.questionType === QuestionType.Essay
+                          }">
+                            <i class="bi me-1" [ngClass]="{
+                              'bi-list-check': question.questionType === QuestionType.MCQ,
+                              'bi-check2-square': question.questionType === QuestionType.TrueFalse,
+                              'bi-pencil-square': question.questionType === QuestionType.Essay
+                            }"></i>
+                            {{ question.questionTypeName }}
+                          </span>
+                          <span class="badge bg-secondary difficulty-badge">
+                            <i class="bi bi-speedometer2 me-1"></i>
+                            {{ question.difficultyLevelName }}
+                          </span>
+                        </div>
+                        <div class="question-text-content fw-bold mb-2" [innerHTML]="sanitizeHtml(question.questionText)"></div>
+                        <div class="small text-muted d-flex align-items-center flex-wrap gap-2">
+                          <span><i class="bi bi-book me-1"></i>{{ question.lessonNameLocalized || question.lessonName }}</span>
+                          <span class="text-muted">•</span>
+                          <span><i class="bi bi-star me-1"></i>{{ 'examQuestions.defaultMark' | translate }}: {{ question.defaultMark }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+                <div *ngIf="question.isAlreadyInExam" class="text-muted">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" [ngClass]="{
+                      'bg-primary': question.questionType === QuestionType.MCQ,
+                      'bg-info': question.questionType === QuestionType.TrueFalse,
+                      'bg-warning': question.questionType === QuestionType.Essay
+                    }">
+                      <i class="bi me-1" [ngClass]="{
+                        'bi-list-check': question.questionType === QuestionType.MCQ,
+                        'bi-check2-square': question.questionType === QuestionType.TrueFalse,
+                        'bi-pencil-square': question.questionType === QuestionType.Essay
+                      }"></i>
+                      {{ question.questionTypeName }}
+                    </span>
+                    <span class="badge bg-secondary">
+                      <i class="bi bi-speedometer2 me-1"></i>
+                      {{ question.difficultyLevelName }}
+                    </span>
+                  </div>
+                  <div class="question-text-content fw-bold mb-2" [innerHTML]="sanitizeHtml(question.questionText)"></div>
+                  <div class="small text-muted d-flex align-items-center flex-wrap gap-2">
+                    <i class="bi bi-check-circle text-success me-1"></i>
+                    <span>{{ 'examQuestions.alreadyAdded' | translate }}</span>
+                    <span class="text-muted">•</span>
+                    <span><i class="bi bi-book me-1"></i>{{ question.lessonNameLocalized || question.lessonName }}</span>
+                    <span class="text-muted">•</span>
+                    <span><i class="bi bi-star me-1"></i>{{ 'examQuestions.defaultMark' | translate }}: {{ question.defaultMark }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button 
+            type="button" 
+            class="btn btn-secondary" 
+            (click)="closeAddQuestionsModal()">
+            {{ 'common.cancel' | translate }}
+          </button>
+            <button 
+              type="button" 
+              class="btn btn-primary"
+              (click)="addSelectedQuestions()"
+              [disabled]="selectedQuestions().size === 0 || loading()">
+              <i class="bi bi-plus me-2"></i>
+              {{ 'examQuestions.addSelected' | translate }} ({{ selectedQuestions().size }})
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div 
+    class="modal-backdrop fade" 
+    [class.show]="showAddQuestionsModal()"
+    [style.display]="showAddQuestionsModal() ? 'block' : 'none'"
+    (click)="closeAddQuestionsModal()"></div>
+</div>

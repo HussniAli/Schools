@@ -1,0 +1,105 @@
+<div class="structure-tree">
+  <!-- Search Box -->
+  <div class="search-box mb-3">
+    <div class="input-group">
+      <span class="input-group-text">
+        <i class="bi bi-search"></i>
+      </span>
+      <input
+        type="text"
+        class="form-control"
+        [placeholder]="'gradesAndSections.tree.searchPlaceholder' | translate"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="searchTerm.set($event)">
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+
+  <!-- Tree -->
+  @if (!loading()) {
+    <div class="tree-list">
+      @for (stage of getFilteredStages(); track stage.id) {
+        <div class="tree-item stage-item" [class.selected]="isStageSelected(stage.id)">
+          <!-- Stage Header -->
+          <div
+            class="tree-node stage-node"
+            (click)="onStageClick(stage)"
+            [class.expanded]="isStageExpanded(stage.id)">
+            <button
+              type="button"
+              class="btn-expand"
+              (click)="toggleStage(stage.id); $event.stopPropagation()">
+              <i class="bi" [class.bi-chevron-down]="isStageExpanded(stage.id)" [class.bi-chevron-right]="!isStageExpanded(stage.id)"></i>
+            </button>
+            <span class="node-label">{{ stage.name }}</span>
+            @if (stage.grades && stage.grades.length > 0) {
+              <span class="badge bg-secondary">{{ stage.grades.length }}</span>
+            }
+          </div>
+
+          <!-- Grades (nested) -->
+          @if (isStageExpanded(stage.id)) {
+            <div class="tree-children">
+              @for (grade of stage.grades; track grade.id) {
+                <div class="tree-item grade-item" [class.selected]="isGradeSelected(grade.id)">
+                  <!-- Grade Header -->
+                  <div
+                    class="tree-node grade-node"
+                    (click)="onGradeClick(grade, $event)"
+                    [class.expanded]="isGradeExpanded(grade.id)">
+                    <button
+                      type="button"
+                      class="btn-expand"
+                      (click)="toggleGrade(stage.id, grade.id, $event)">
+                      <i class="bi" [class.bi-chevron-down]="isGradeExpanded(grade.id)" [class.bi-chevron-right]="!isGradeExpanded(grade.id)"></i>
+                    </button>
+                    <span class="node-label">{{ grade.name }}</span>
+                    @if (grade.sections && grade.sections.length > 0) {
+                      <span class="badge bg-info">{{ grade.sections.length }}</span>
+                    }
+                  </div>
+
+                  <!-- Sections (nested) -->
+                  @if (isGradeExpanded(grade.id)) {
+                    <div class="tree-children">
+                      @for (section of grade.sections; track section.id) {
+                        <div
+                          class="tree-item section-item"
+                          [class.selected]="isSectionSelected(section.id)"
+                          (click)="onSectionClick(section, grade, $event)">
+                          <div class="tree-node section-node">
+                            <i class="bi bi-circle-fill node-icon"></i>
+                            <span class="node-label">{{ section.name }}</span>
+                            @if (section.studentCount !== undefined && section.studentCount !== null && section.capacity !== undefined && section.capacity !== null) {
+                              <span class="badge bg-info ms-2">{{ section.studentCount }} / {{ section.capacity }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (getFilteredStages().length === 0) {
+        <div class="empty-tree">
+          <i class="bi bi-inbox text-muted"></i>
+          <p class="text-muted mt-2">{{ 'gradesAndSections.tree.empty' | translate }}</p>
+        </div>
+      }
+    </div>
+  }
+</div>

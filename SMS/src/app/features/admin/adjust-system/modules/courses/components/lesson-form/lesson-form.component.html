@@ -1,0 +1,142 @@
+<div class="lesson-form">
+  <!-- Form Header -->
+  <div class="form-header mb-3">
+    <h5 class="mb-0">
+      <i class="bi bi-file-text"></i>
+      @if (mode === 'edit') {
+        {{ 'courses.lessonForm.editTitle' | translate }}
+      } @else {
+        {{ 'courses.lessonForm.addTitle' | translate }}
+      }
+    </h5>
+  </div>
+
+  <form [formGroup]="lessonForm" (ngSubmit)="onSubmit()">
+    <!-- Unit (Read-only) -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'courses.lessonForm.unit' | translate }}
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="unitId"
+          disabled
+          readonly>
+      </div>
+    </div>
+
+    <!-- Name Arabic -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'courses.lessonForm.nameAr' | translate }}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('nameAr')"
+          formControlName="nameAr"
+          [placeholder]="'courses.lessonForm.nameArPlaceholder' | translate">
+        @if (isFieldInvalid('nameAr')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('nameAr') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Name English -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'courses.lessonForm.nameEn' | translate }}
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('nameEn')"
+          formControlName="nameEn"
+          [placeholder]="'courses.lessonForm.nameEnPlaceholder' | translate">
+        @if (isFieldInvalid('nameEn')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('nameEn') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Order -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">
+          {{ 'courses.lessonForm.order' | translate }}
+        </label>
+        <input
+          type="number"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('order')"
+          formControlName="order"
+          min="0">
+        @if (isFieldInvalid('order')) {
+          <div class="invalid-feedback">
+            {{ getFieldError('order') }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Is Active -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="lessonIsActive"
+            formControlName="isActive">
+          <label class="form-check-label" for="lessonIsActive">
+            {{ 'courses.lessonForm.isActive' | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving() || lessonForm.invalid">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        }
+        <i class="bi bi-check-circle"></i>
+        {{ 'common.save' | translate }}
+      </button>
+      @if (mode === 'edit') {
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="deleting()"
+          (click)="onDelete()">
+          @if (deleting()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+          }
+          <i class="bi bi-trash"></i>
+          {{ 'common.delete' | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="saving()"
+        (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+</div>

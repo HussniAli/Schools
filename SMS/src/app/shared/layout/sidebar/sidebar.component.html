@@ -1,0 +1,72 @@
+<aside class="sidebar" [class.open]="isOpen">
+  <div class="sidebar-header">
+    <div class="profile-section">
+      <div class="profile-avatar">
+        <img [src]="userProfilePicture()" [alt]="userFullName() || 'Profile'" />
+      </div>
+      <div class="profile-info">
+        <h3 class="profile-name">{{ userFullName() || (isLoadingUser() ? ('common.loading' | translate) : '') }}</h3>
+        <span class="profile-role">{{ userRoleDisplayName() || (isLoadingUser() ? ('common.loading' | translate) : '') }}</span>
+      </div>
+    </div>
+
+    <button class="education-btn">
+      <i class="bi bi-mortarboard"></i>
+      <span>{{ 'sidebar.educationOption' | translate }}</span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-menu">
+      <li class="nav-item" *ngFor="let item of filteredMenuItems; let i = index" 
+          [class.active]="item.active || (item.route && isRouteActive(item.route))"
+          [class.has-submenu]="item.submenu && item.submenu.length > 0"
+          [class.expanded]="isSubmenuExpanded(i)">
+        <!-- Menu item with submenu -->
+        <ng-container *ngIf="item.submenu && item.submenu.length > 0">
+          <a class="nav-link" (click)="toggleSubmenu(i, $event)">
+            <i class="nav-icon" [ngClass]="item.icon"></i>
+            <span class="nav-label">{{ item.labelKey | translate }}</span>
+            <i class="nav-arrow bi" 
+               [ngClass]="isSubmenuExpanded(i) ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </a>
+          <ul class="nav-submenu" *ngIf="isSubmenuExpanded(i)">
+            <li class="nav-subitem" *ngFor="let subItem of item.submenu" 
+                [class.active]="subItem.active || isRouteActive(subItem.route)"
+                [class.coming-soon]="subItem.comingSoon">
+              <a *ngIf="!subItem.comingSoon"
+                 [routerLink]="subItem.route" 
+                 routerLinkActive="active"
+                 [routerLinkActiveOptions]="{exact: false}"
+                 class="nav-sublink" 
+                 (click)="closeSidebar()">
+                <span class="nav-sublabel">{{ subItem.labelKey | translate }}</span>
+              </a>
+              <a *ngIf="subItem.comingSoon"
+                 class="nav-sublink coming-soon-link"
+                 (click)="handleSubmenuClick(subItem, $event)">
+                <span class="nav-sublabel">{{ subItem.labelKey | translate }}</span>
+                <span class="coming-soon-badge">{{ 'common.comingSoon' | translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </ng-container>
+        
+        <!-- Regular menu item without submenu -->
+        <a *ngIf="!item.submenu || item.submenu.length === 0" 
+           [routerLink]="item.route" 
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{exact: false}"
+           class="nav-link" 
+           (click)="closeSidebar()">
+          <i class="nav-icon" [ngClass]="item.icon"></i>
+          <span class="nav-label">{{ item.labelKey | translate }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <button class="sidebar-close" (click)="closeSidebar()">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</aside>

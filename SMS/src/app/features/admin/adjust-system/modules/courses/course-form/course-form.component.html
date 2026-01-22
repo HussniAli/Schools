@@ -1,0 +1,259 @@
+<div class="content-container max-width">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-journal-bookmark"></i>
+      @if (isEditMode()) {
+        {{ 'courses.editTitle' | translate }}
+      } @else {
+        {{ 'courses.addTitle' | translate }}
+      }
+    </h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'courses.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <!-- Form Content -->
+    <div class="content-card">
+      <div class="card-body">
+        <form [formGroup]="courseForm" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+            <!-- Educational Stage -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.educationalStage' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('educationalStageId')"
+                formControlName="educationalStageId"
+              >
+                <option value="">{{ 'courses.selectEducationalStage' | translate }}</option>
+                @for (stage of educationalStages(); track stage.id) {
+                  <option [value]="stage.id">{{ stage.nameAr }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('educationalStageId')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('educationalStageId') }}
+                </div>
+              }
+            </div>
+
+            <!-- Grade -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.grade' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('gradeId')"
+                formControlName="gradeId"
+              >
+                <option value="">{{ 'courses.selectGrade' | translate }}</option>
+                @for (grade of grades(); track grade.id) {
+                  <option [value]="grade.id">{{ grade.nameAr }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('gradeId')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('gradeId') }}
+                </div>
+              }
+            </div>
+
+            <!-- Subject -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.subject' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('subjectId')"
+                formControlName="subjectId"
+              >
+                <option value="">{{ 'courses.selectSubject' | translate }}</option>
+                @for (subject of subjects(); track subject.id) {
+                  <option [value]="subject.id">{{ subject.nameAr }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('subjectId')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('subjectId') }}
+                </div>
+              }
+            </div>
+
+            <!-- Book Name Arabic -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.bookNameAr' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('bookNameAr')"
+                formControlName="bookNameAr"
+                [placeholder]="'courses.bookNameArPlaceholder' | translate"
+              />
+              @if (isFieldInvalid('bookNameAr')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('bookNameAr') }}
+                </div>
+              }
+            </div>
+
+            <!-- Book Name English -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.bookNameEn' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('bookNameEn')"
+                formControlName="bookNameEn"
+                [placeholder]="'courses.bookNameEnPlaceholder' | translate"
+              />
+              @if (isFieldInvalid('bookNameEn')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('bookNameEn') }}
+                </div>
+              }
+            </div>
+
+            <!-- Evaluation System -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.evaluationSystem' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('evaluationSystem')"
+                formControlName="evaluationSystem"
+              >
+                <option [value]="EvaluationSystem.Percentage">{{ 'courses.evaluationSystemOptions.percentage' | translate }}</option>
+                <option [value]="EvaluationSystem.LetterGrade">{{ 'courses.evaluationSystemOptions.letterGrade' | translate }}</option>
+                <option [value]="EvaluationSystem.Points">{{ 'courses.evaluationSystemOptions.points' | translate }}</option>
+              </select>
+              @if (isFieldInvalid('evaluationSystem')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('evaluationSystem') }}
+                </div>
+              }
+            </div>
+
+            <!-- Behavioral Objectives -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.behavioralObjectives' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('behavioralObjectives')"
+                formControlName="behavioralObjectives"
+              >
+                <option [value]="BehavioralObjectives.Knowledge">{{ 'courses.behavioralObjectivesOptions.knowledge' | translate }}</option>
+                <option [value]="BehavioralObjectives.Understanding">{{ 'courses.behavioralObjectivesOptions.understanding' | translate }}</option>
+                <option [value]="BehavioralObjectives.Application">{{ 'courses.behavioralObjectivesOptions.application' | translate }}</option>
+                <option [value]="BehavioralObjectives.Analysis">{{ 'courses.behavioralObjectivesOptions.analysis' | translate }}</option>
+                <option [value]="BehavioralObjectives.Synthesis">{{ 'courses.behavioralObjectivesOptions.synthesis' | translate }}</option>
+                <option [value]="BehavioralObjectives.Evaluation">{{ 'courses.behavioralObjectivesOptions.evaluation' | translate }}</option>
+              </select>
+              @if (isFieldInvalid('behavioralObjectives')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('behavioralObjectives') }}
+                </div>
+              }
+            </div>
+
+            <!-- Number of Semesters -->
+            <div class="col-md-6">
+              <label class="form-label">
+                {{ 'courses.numberOfSemesters' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('numberOfSemesters')"
+                formControlName="numberOfSemesters"
+              >
+                @for (num of numberOfSemestersOptions; track num) {
+                  <option [value]="num">{{ num }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('numberOfSemesters')) {
+                <div class="invalid-feedback">
+                  {{ getFieldError('numberOfSemesters') }}
+                </div>
+              }
+            </div>
+
+            <!-- Is Active -->
+            <div class="col-md-12">
+              <div class="form-check d-inline-block">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  formControlName="isActive"
+                  id="isActive"
+                />
+                <label class="form-check-label" for="isActive">
+                  {{ 'courses.isActive' | translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="saving()">
+                  {{ 'common.cancel' | translate }}
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="saving() || courseForm.invalid"
+                >
+                  @if (saving()) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  }
+                  {{ (isEditMode() ? 'common.update' : 'common.save') | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

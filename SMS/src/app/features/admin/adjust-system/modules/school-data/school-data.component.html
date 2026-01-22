@@ -1,0 +1,450 @@
+<div class="content-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-building"></i>
+      {{ 'schoolData.title' | translate }}
+    </h1>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Form -->
+  @if (!loading()) {
+    <form [formGroup]="schoolForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Form Fields -->
+        <div class="col-12">
+          <!-- Basic Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-info-circle"></i>
+                {{ 'schoolData.sections.basicInfo' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-4">
+                <!-- Logo Upload Section - Top Right -->
+                <div class="col-12 col-lg-3 order-lg-last">
+                  <div class="photo-section">
+                    <label class="app-label form-label text-center d-block mb-3">{{ 'schoolData.fields.logo' | translate }}</label>
+                    <app-school-logo-upload
+                      [schoolId]="schoolId() || undefined"
+                      [logoUrl]="logoUrl() || undefined"
+                      (logoUploaded)="onLogoUploaded($event)"
+                    ></app-school-logo-upload>
+                  </div>
+                </div>
+                
+                <!-- Form Fields -->
+                <div class="col-12 col-lg-9">
+                  <div class="row g-3">
+
+                    <!-- School Number -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">
+                          {{ 'schoolData.fields.schoolNumber' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="isFieldInvalid('schoolNumber')"
+                          formControlName="schoolNumber"
+                          [placeholder]="'schoolData.fields.schoolNumber' | translate"
+                        />
+                        @if (getFieldError('schoolNumber')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('schoolNumber') }}</div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- School Name -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">
+                          {{ 'schoolData.fields.schoolName' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="isFieldInvalid('schoolName')"
+                          formControlName="schoolName"
+                          [placeholder]="'schoolData.fields.schoolName' | translate"
+                        />
+                        @if (getFieldError('schoolName')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('schoolName') }}</div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Short Name -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.shortName' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="shortName"
+                          [placeholder]="'schoolData.fields.shortName' | translate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Establishment Date -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.establishmentDate' | translate }}
+                        </label>
+                        <input
+                          type="date"
+                          class="app-control form-control"
+                          formControlName="establishmentDate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Commercial Register Number -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.commercialRegisterNumber' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="commercialRegisterNumber"
+                          [placeholder]="'schoolData.fields.commercialRegisterNumber' | translate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- National Company Number -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.nationalCompanyNumber' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="nationalCompanyNumber"
+                          [placeholder]="'schoolData.fields.nationalCompanyNumber' | translate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Tax Number -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.taxNumber' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="taxNumber"
+                          [placeholder]="'schoolData.fields.taxNumber' | translate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Company Nationality -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.companyNationality' | translate }}
+                        </label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="companyNationality"
+                          [placeholder]="'schoolData.fields.companyNationality' | translate"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Current Academic Year -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.currentYear' | translate }}
+                        </label>
+                        <select class="app-control form-select" formControlName="currentAcademicYearId">
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (year of academicYears(); track year.id) {
+                            <option [value]="year.id">{{ year.name }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Current Semester -->
+                    <div class="col-md-6">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">
+                          {{ 'schoolData.fields.currentSemester' | translate }}
+                        </label>
+                        <select class="app-control form-select" formControlName="currentSemesterId" [disabled]="!schoolForm.get('currentAcademicYearId')?.value">
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (semester of semesters(); track semester.id) {
+                            <option [value]="semester.id">{{ semester.name }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-geo-alt"></i>
+                {{ 'schoolData.sections.companyAddress' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <!-- City -->
+                <div class="col-md-4">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.city' | translate }}
+                    </label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="city"
+                      [placeholder]="'schoolData.fields.city' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- District -->
+                <div class="col-md-4">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.district' | translate }}
+                    </label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="district"
+                      [placeholder]="'schoolData.fields.district' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Street Name -->
+                <div class="col-md-4">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.streetName' | translate }}
+                    </label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="streetName"
+                      [placeholder]="'schoolData.fields.streetName' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="col-md-4">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.phone' | translate }}
+                    </label>
+                    <input
+                      type="tel"
+                      class="app-control form-control"
+                      formControlName="phone"
+                      [placeholder]="'schoolData.fields.phone' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Fax -->
+                <div class="col-md-4">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.fax' | translate }}
+                    </label>
+                    <input
+                      type="tel"
+                      class="app-control form-control"
+                      formControlName="fax"
+                      [placeholder]="'schoolData.fields.fax' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Website -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.website' | translate }}
+                    </label>
+                    <input
+                      type="url"
+                      class="app-control form-control"
+                      formControlName="website"
+                      [placeholder]="'schoolData.fields.website' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.email' | translate }}
+                    </label>
+                    <input
+                      type="email"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('email')"
+                      formControlName="email"
+                      [placeholder]="'schoolData.fields.email' | translate"
+                    />
+                    @if (getFieldError('email')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('email') }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsible Person Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-person-badge"></i>
+                {{ 'schoolData.sections.responsiblePerson' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <!-- Responsible Name -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.responsibleName' | translate }}
+                    </label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="responsibleName"
+                      [placeholder]="'schoolData.fields.responsibleName' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Branch Number -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.branchNumber' | translate }}
+                    </label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="branchNumber"
+                      [placeholder]="'schoolData.fields.branchNumber' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Responsible Phone -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.responsiblePhone' | translate }}
+                    </label>
+                    <input
+                      type="tel"
+                      class="app-control form-control"
+                      formControlName="responsiblePhone"
+                      [placeholder]="'schoolData.fields.responsiblePhone' | translate"
+                    />
+                  </div>
+                </div>
+
+                <!-- Responsible Email -->
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">
+                      {{ 'schoolData.fields.responsibleEmail' | translate }}
+                    </label>
+                    <input
+                      type="email"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('responsibleEmail')"
+                      formControlName="responsibleEmail"
+                      [placeholder]="'schoolData.fields.responsibleEmail' | translate"
+                    />
+                    @if (getFieldError('responsibleEmail')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('responsibleEmail') }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions mt-4">
+        <button
+          type="submit"
+          class="app-btn app-btn-primary btn btn-primary"
+          [disabled]="schoolForm.invalid || saving()"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+          }
+          <i class="bi bi-check-circle"></i>
+          {{ 'common.save' | translate }}
+        </button>
+        <button
+          type="button"
+          class="app-btn app-btn-secondary btn btn-secondary"
+          [disabled]="saving()"
+          (click)="loadSchoolInfo()"
+        >
+          <i class="bi bi-x-circle"></i>
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

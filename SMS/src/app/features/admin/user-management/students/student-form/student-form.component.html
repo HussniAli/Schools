@@ -1,0 +1,583 @@
+<div class="content-container" [attr.dir]="languageService.isRTL() ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <div class="page-header simple mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-person-plus"></i>
+      @if (mode === 'edit') {
+        {{ 'students.editTitle' | translate }}
+      } @else if (mode === 'view') {
+        {{ 'students.viewTitle' | translate }}
+      } @else {
+        {{ 'students.addTitle' | translate }}
+      }
+    </h1>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Form Fields -->
+        <div class="col-12">
+          <!-- Section 1: Personal Information -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-person"></i>
+                {{ 'students.personalInfo' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-4">
+                <!-- Photo Upload Section - Top Right -->
+                <div class="col-12 col-lg-3 order-lg-last">
+                  <div class="photo-section">
+                    <label class="app-label form-label text-center d-block mb-3">{{ 'students.fields.photo' | translate }}</label>
+                    <app-student-photo-upload
+                      [studentId]="studentId"
+                      [photoUrl]="photoUrl()"
+                      (photoUploaded)="onPhotoUploaded($event)"
+                    ></app-student-photo-upload>
+                  </div>
+                </div>
+                
+                <!-- Form Fields -->
+                <div class="col-12 col-lg-9">
+                  <div class="row g-3">
+                    <!-- Row 1: الأسماء -->
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">{{ 'students.fields.firstName' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="isFieldInvalid('firstName')"
+                          formControlName="firstName"
+                          [readonly]="mode === 'view'"
+                        />
+                        @if (isFieldInvalid('firstName')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('firstName') }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.secondName' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="secondName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.thirdName' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="thirdName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.fourthName' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="fourthName"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Row 2: البيانات الشخصية -->
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">{{ 'students.fields.gender' | translate }}</label>
+                        <select
+                          class="app-control form-select"
+                          [class.is-invalid]="isFieldInvalid('genderId')"
+                          formControlName="genderId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (gender of genders(); track gender.id) {
+                            <option [value]="gender.id">{{ gender.name || gender.nameAr }}</option>
+                          }
+                        </select>
+                        @if (isFieldInvalid('genderId')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('genderId') }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">{{ 'students.fields.nationality' | translate }}</label>
+                        <select
+                          class="app-control form-select"
+                          [class.is-invalid]="isFieldInvalid('nationalityId')"
+                          formControlName="nationalityId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (nationality of nationalities(); track nationality.id) {
+                            <option [value]="nationality.id">{{ nationality.name || nationality.nameAr }}</option>
+                          }
+                        </select>
+                        @if (isFieldInvalid('nationalityId')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('nationalityId') }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.religion' | translate }}</label>
+                        <select
+                          class="app-control form-select"
+                          formControlName="religionId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (religion of religions(); track religion.id) {
+                            <option [value]="religion.id">{{ religion.name || religion.nameAr }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Row 3: الرقم الوطني والولادة -->
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">{{ 'students.fields.nationalId' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          [class.is-invalid]="isFieldInvalid('nationalId')"
+                          formControlName="nationalId"
+                          [readonly]="mode === 'view'"
+                        />
+                        @if (isFieldInvalid('nationalId')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('nationalId') }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label required form-label">{{ 'students.fields.birthDate' | translate }}</label>
+                        <input
+                          type="date"
+                          class="app-control form-control"
+                          [class.is-invalid]="isFieldInvalid('birthDate')"
+                          formControlName="birthDate"
+                          [readonly]="mode === 'view'"
+                        />
+                        @if (isFieldInvalid('birthDate')) {
+                          <div class="app-error invalid-feedback">{{ getFieldError('birthDate') }}</div>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.birthPlace' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="birthPlace"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Row 4: معلومات الهوية -->
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.idNumber' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="idNumber"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.idIssueDate' | translate }}</label>
+                        <input
+                          type="date"
+                          class="app-control form-control"
+                          formControlName="idIssueDate"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.idExpireDate' | translate }}</label>
+                        <input
+                          type="date"
+                          class="app-control form-control"
+                          formControlName="idExpireDate"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.idIssuePlace' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="idIssuePlace"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Row 5: العنوان -->
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.district' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="district"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.street' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="street"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.building' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="building"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.apartment' | translate }}</label>
+                        <input
+                          type="text"
+                          class="app-control form-control"
+                          formControlName="apartment"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Row 6: سكن الطالب ومعلومات الاتصال -->
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.studentResidence' | translate }}</label>
+                        <select
+                          class="app-control form-select"
+                          formControlName="studentResidenceId"
+                          [disabled]="mode === 'view'"
+                        >
+                          <option [value]="null">{{ 'common.select' | translate }}</option>
+                          @for (residence of studentResidences(); track residence.id) {
+                            <option [value]="residence.id">{{ residence.name || residence.nameAr }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.email' | translate }}</label>
+                        <input
+                          type="email"
+                          class="app-control form-control"
+                          formControlName="email"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="app-form-group mb-3">
+                        <label class="app-label form-label">{{ 'students.fields.phoneNumber' | translate }}</label>
+                        <input
+                          type="tel"
+                          class="app-control form-control"
+                          formControlName="phoneNumber"
+                          [readonly]="mode === 'view'"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Emergency Contact -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-telephone"></i>
+                {{ 'students.emergencyContact' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.emergencyName' | translate }}</label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('emergencyName')"
+                      formControlName="emergencyName"
+                      [readonly]="mode === 'view'"
+                    />
+                    @if (isFieldInvalid('emergencyName')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('emergencyName') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.emergencyPhone' | translate }}</label>
+                    <input
+                      type="tel"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('emergencyPhone')"
+                      formControlName="emergencyPhone"
+                      [readonly]="mode === 'view'"
+                    />
+                    @if (isFieldInvalid('emergencyPhone')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('emergencyPhone') }}</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.emergencyRelation' | translate }}</label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('emergencyRelation')"
+                      formControlName="emergencyRelation"
+                      [readonly]="mode === 'view'"
+                    />
+                    @if (isFieldInvalid('emergencyRelation')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('emergencyRelation') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">{{ 'students.fields.emergencyAddress' | translate }}</label>
+                    <textarea
+                      class="app-control form-control"
+                      rows="3"
+                      formControlName="emergencyAddress"
+                      [readonly]="mode === 'view'"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Student File -->
+          <div class="app-card content-card mb-4">
+            <div class="app-card-header section-header">
+              <h3 class="section-title">
+                <i class="bi bi-folder"></i>
+                {{ 'students.studentFile' | translate }}
+              </h3>
+              <div class="section-separator"></div>
+            </div>
+            <div class="app-card-body card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.school' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      [class.is-invalid]="isFieldInvalid('schoolId')"
+                      formControlName="schoolId"
+                      [disabled]="mode === 'view'"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (school of schools(); track school.id) {
+                        <option [value]="school.id">{{ school.name }}</option>
+                      }
+                    </select>
+                    @if (isFieldInvalid('schoolId')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('schoolId') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.stage' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      [class.is-invalid]="isFieldInvalid('stageId')"
+                      formControlName="stageId"
+                      [disabled]="mode === 'view'"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (stage of stages(); track stage.id) {
+                        <option [value]="stage.id">{{ stage.name || stage.nameAr }}</option>
+                      }
+                    </select>
+                    @if (isFieldInvalid('stageId')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('stageId') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.section' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      [class.is-invalid]="isFieldInvalid('sectionId')"
+                      formControlName="sectionId"
+                      [disabled]="mode === 'view' || !studentForm.get('gradeId')?.value"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (section of sections(); track section.id) {
+                        <option [value]="section.id">{{ section.name || section.nameAr }}</option>
+                      }
+                    </select>
+                    @if (isFieldInvalid('sectionId')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('sectionId') }}</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.academicYear' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      [class.is-invalid]="isFieldInvalid('academicYearId')"
+                      formControlName="academicYearId"
+                      [disabled]="mode === 'view'"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (year of academicYears(); track year.id) {
+                        <option [value]="year.id">{{ year.name }}</option>
+                      }
+                    </select>
+                    @if (isFieldInvalid('academicYearId')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('academicYearId') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">{{ 'students.fields.semester' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      formControlName="semesterId"
+                      [disabled]="mode === 'view' || !studentForm.get('academicYearId')?.value"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (semester of semesters(); track semester.id) {
+                        <option [value]="semester.id">{{ semester.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.grade' | translate }}</label>
+                    <select
+                      class="app-control form-select"
+                      [class.is-invalid]="isFieldInvalid('gradeId')"
+                      formControlName="gradeId"
+                      [disabled]="mode === 'view' || !studentForm.get('stageId')?.value"
+                    >
+                      <option [value]="null">{{ 'common.select' | translate }}</option>
+                      @for (grade of grades(); track grade.id) {
+                        <option [value]="grade.id">{{ grade.name || grade.nameAr }}</option>
+                      }
+                    </select>
+                    @if (isFieldInvalid('gradeId')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('gradeId') }}</div>
+                    }
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label form-label">{{ 'students.fields.seatNumber' | translate }}</label>
+                    <input
+                      type="text"
+                      class="app-control form-control"
+                      formControlName="seatNumber"
+                      [readonly]="mode === 'view'"
+                    />
+                  </div>
+                  <div class="app-form-group mb-3">
+                    <label class="app-label required form-label">{{ 'students.fields.enrollmentDate' | translate }}</label>
+                    <input
+                      type="date"
+                      class="app-control form-control"
+                      [class.is-invalid]="isFieldInvalid('enrollmentDate')"
+                      formControlName="enrollmentDate"
+                      [readonly]="mode === 'view'"
+                    />
+                    @if (isFieldInvalid('enrollmentDate')) {
+                      <div class="app-error invalid-feedback">{{ getFieldError('enrollmentDate') }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      @if (mode !== 'view') {
+        <div class="form-actions mt-4">
+          <button
+            type="submit"
+            class="app-btn app-btn-primary btn btn-primary"
+            [disabled]="saving() || studentForm.invalid"
+          >
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            }
+            <i class="bi bi-check-circle"></i>
+            {{ 'common.save' | translate }}
+          </button>
+          <button
+            type="button"
+            class="app-btn app-btn-secondary btn btn-secondary"
+            [disabled]="saving()"
+            (click)="onCancel()"
+          >
+            <i class="bi bi-x-circle"></i>
+            {{ 'common.cancel' | translate }}
+          </button>
+        </div>
+      } @else {
+        <div class="form-actions mt-4">
+          <button
+            type="button"
+            class="app-btn app-btn-secondary btn btn-secondary"
+            (click)="onCancel()"
+          >
+            <i class="bi bi-arrow-right"></i>
+            {{ 'common.back' | translate }}
+          </button>
+        </div>
+      }
+    </form>
+  }
+</div>
